@@ -455,7 +455,13 @@ A profile is a combination of six switches, shown as icons on every profile (sla
 
 ### The Settings popup
 
-<p align="center"><img src="docs/img/settings.png" alt="VND Home settings: Home button, Hold volume up, startup choices, cursor, controls and buttons" width="640"></p>
+<p align="center"><img src="docs/img/settings.png" alt="VND Home settings in VND Purple: Home button, Hold volume up, startup choices, cursor, controls and buttons" width="640"></p>
+
+#### Themes
+
+VND Home comes in **VND Purple** (default) and **Classic Blue**, which matches the stock Viture taskbar. The ◐ button in the Settings header switches between them; the ☰ button, panels, popups, switches and edge controls change at once.
+
+<p align="center"><img src="docs/img/themes.png" alt="The Settings popup in VND Purple and in Classic Blue, side by side" width="760"></p>
 
 | Setting | What it does |
 |---|---|
