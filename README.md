@@ -514,12 +514,6 @@ How it works, for the curious: Android gives apps no global cursor position. App
 
 Head gaze can point and click but not drag, which makes long lists, web pages and settings hard to scroll. Push the cursor against the **left or right edge** of the screen and a thin **scrollbar** appears on that side, set slightly in from the edge. While something is **playing**, a **media bar** also appears in the middle of the screen.
 
-<p align="center"><img src="docs/img/edge-context-right.png" alt="Edge controls on screen: the scrollbar on the right edge and the media bar in the middle, over Android's Display settings" width="720"></p>
-<p align="center"><sub>Cursor pushed against the right edge: the scrollbar opens on the right. The media bar in the middle appears only while something is playing (shown here over Android's Display settings for illustration).</sub></p>
-
-<p align="center"><img src="docs/img/edge-context-left.png" alt="The same controls opened from the left edge: the scrollbar sits on the left" width="720"></p>
-<p align="center"><sub>Cursor pushed against the left edge: the same scrollbar opens on the left.</sub></p>
-
 **Scrollbar**
 
 <img src="docs/img/edge-scroll.png" alt="The edge scrollbar: top half scrolls up, bottom half scrolls down" height="220" align="right">
@@ -535,6 +529,7 @@ It scrolls the main list of the app in front: the one that scrolls vertically an
 **Media bar**
 
 <p align="center"><img src="docs/img/edge-media.png" alt="The media bar: scroll up above; previous, back, play/pause, forward, next; scroll down below" width="400"></p>
+<p align="center"><sub>Shown over <i>Big Buck Bunny</i> (© Blender Foundation, <a href="https://peach.blender.org/">peach.blender.org</a>, CC BY 3.0).</sub></p>
 
 Previous, skip back, play/pause, skip forward, next, with a **scroll up** button centred above the bar and a **scroll down** button below it: in YouTube Shorts and similar feeds they move to the previous or next clip without leaving the media controls. When nothing plays it stays hidden. In YouTube, which ignores the standard skip keys, the skip buttons double-tap the left or right part of the player, exactly as you would with a finger (10 seconds by default, adjustable in YouTube's settings); other apps get the standard media keys and choose their own skip length.
 
@@ -757,7 +752,7 @@ Contributions are welcome, especially measurements from other firmware versions.
 - **Never move items out of** `lists/never_touch.txt` without a test on a real device and a rollback plan in the pull request.
 - **Do not commit** device snapshots, backups, signing keys or anything from `state/`.
 - **Do not add** VITURE firmware files, extracted APKs, logos, screenshots of copyrighted UI or text copied from VITURE documentation. Link to public sources and paraphrase.
-- **Screenshots** in `docs/img/` show only VND and VND Home over neutral Android screens. Any screenshot with third-party content (posters, artwork, other brands' icons) or personal data (account names, network names, profile pictures) must be blurred before it is committed.
+- **Screenshots** in `docs/img/` show only VND and VND Home over neutral Android screens or open-licensed media (credited where used). Any screenshot with third-party content (posters, artwork, other brands' icons) or personal data (account names, network names, profile pictures) must be blurred before it is committed.
 - Keep `vnd.sh` compatible with bash 3.2 (macOS default) and run `shellcheck` before submitting.
 - **VND Home changes** pass the three test layers in [docs/TESTING.md](docs/TESTING.md): `vndhome/test/run-unit-tests.sh`, the read-only `vndhome/test/device-smoke.sh` on a neckband, and the manual checklist with the glasses on.
 
