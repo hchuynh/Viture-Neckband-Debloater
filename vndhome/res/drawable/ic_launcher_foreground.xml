@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VND Home icon: a home outline with the ☰ menu inside, white on the Aetheros gradient. -->
+<!-- VND Home icon: a home outline with the ☰ menu inside, white on the VND Home blue gradient. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M35,53 L54,36 L73,53" android:strokeColor="#FFFFFF" android:strokeWidth="5"
