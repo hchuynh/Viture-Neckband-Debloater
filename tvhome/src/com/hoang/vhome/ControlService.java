@@ -305,6 +305,7 @@ public class ControlService extends AccessibilityService {
         updater = new Updater(this);
         if (Prefs.getInt(this, Prefs.ONBOARDED, 0) != 1) h.postDelayed(() -> { if (popup == null) pageTour(0); }, 4000);
         h.postDelayed(updateTick, 60_000);
+        h.postDelayed(this::maybeShowMoved, 8000);
         autoGaze = new AutoGaze(this);
         refreshAutoGaze();
     }
@@ -1168,6 +1169,73 @@ public class ControlService extends AccessibilityService {
         body.addView(quote, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
+    // ------------------------------------------------------------------ move to VND Home (bridge build)
+    /** True while the person asked for the move command: the address popup then shows it. */
+    private boolean moving = false;
+
+    /** Once a day until the person has moved: TV Home was renamed VND Home, which needs one command from a computer. */
+    private void maybeShowMoved() {
+        android.content.SharedPreferences sp = getSharedPreferences("bridge", MODE_PRIVATE);
+        long last = sp.getLong("shown", 0);
+        if (System.currentTimeMillis() - last < 20 * 3600_000L) return;
+        if (popup != null || panel != null) { h.postDelayed(this::maybeShowMoved, 60_000); return; }
+        sp.edit().putLong("shown", System.currentTimeMillis()).apply();
+        pageMoved();
+    }
+
+    private void pageMoved() {
+        hidePanel();
+        openPopup("TV Home is now VND Home", false, 700);
+        backTo = null;
+        TextView t = text("Same app, new name. Moving takes one command from a computer, about a minute, and keeps all your settings.", 19, FG);
+        t.setPadding(dp(6), dp(10), dp(6), dp(6));
+        body.addView(t);
+        note("Android sees the new name as a different app, so this update cannot move you by itself: VND Home needs a "
+            + "permission that only a computer can grant. TV Home keeps working until you move, but gets no more updates.");
+        body.addView(row(Icon.CHECK, "Show me the command", false, v -> {
+            moving = true;
+            hidePopup();
+            if (!Net.adbWifiOn(this)) Net.setAdbWifi(this, true);
+            Prefs.putInt(this, Prefs.ADB_POPUP, 1);
+            waitForAdb(0);
+        }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        body.addView(row(Icon.DOWN, "What's new in VND Home", false, v -> {
+            hidePopup();
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases/latest")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) { }
+        }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        body.addView(row(Icon.CLOSE, "Later", false, v -> hidePopup()), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    /** The first address with the wireless debugging port, as ip:port, or null while unknown. */
+    private String firstAddress() {
+        List<String[]> ips = Net.addresses(this);
+        return ips.isEmpty() || Net.adbPort() == 0 ? null : ips.get(0)[1] + ":" + Net.adbPort();
+    }
+
+    private void showMoveCommand(boolean ready) {
+        moving = false;
+        openPopup("Move to VND Home", false, 760);
+        backTo = null;
+        String a = ready ? firstAddress() : null;
+        TextView intro = text(a != null ? "On your computer, in the VND folder, run:" : "Wireless debugging did not start.", 19, FG);
+        intro.setPadding(dp(6), dp(10), dp(6), dp(4));
+        body.addView(intro);
+        if (a != null) {
+            TextView cmd = text("git pull\n./vnd.sh connect " + a + "\n./vnd.sh home install", 21, ACCENT);
+            cmd.setTypeface(android.graphics.Typeface.MONOSPACE);
+            cmd.setPadding(dp(6), dp(8), dp(6), dp(8));
+            body.addView(cmd);
+            note("First time on this computer? Pair it first (README, step 2). When it is done, VND Home replaces TV Home "
+                + "with every setting kept. Switch Wireless debugging off afterwards.");
+        } else {
+            note("Turn it on in Settings \u203a System \u203a Developer options \u203a Wireless debugging, then run "
+                + "./vnd.sh connect with the address shown there, and ./vnd.sh home install.");
+        }
+        body.addView(row(Icon.CLOSE, "OK", false, v -> hidePopup()), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+    }
+
     /** After a startup with "Wireless debugging at next startup", show the address once it is known. */
     private void waitForAdb(int n) {
         h.removeCallbacksAndMessages(ADB_TOKEN);
@@ -1182,6 +1250,7 @@ public class ControlService extends AccessibilityService {
             Prefs.putInt(this, Prefs.ADB_POPUP, 0);
             Prefs.putInt(this, Prefs.ADB_NEXT_BOOT, 0);
             hidePanel();
+            if (moving) { showMoveCommand(ready); return; }
             openPopup("Wireless debugging", false);
             backTo = null;
             TextView t = text(ready ? adbText() : "Could not start it. Turn it on in Settings › System › Developer options.", 22, FG);
