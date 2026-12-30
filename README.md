@@ -19,7 +19,7 @@ Longer battery life, a quieter system and a microphone that only listens when yo
 4. [Before you start](#4-before-you-start)
 5. [Step-by-step guide](#5-step-by-step-guide)
 6. [The configurator](#6-the-configurator)
-7. [VND Home and head-gaze navigation](#7-tv-home-and-head-gaze-navigation) (the helper app, its permissions, signing, [APK download](#downloading-the-apk))
+7. [VND Home and head-gaze navigation](#7-vnd-home-and-head-gaze-navigation) (the helper app, its permissions, signing, [APK download](#downloading-the-apk))
 8. [Undoing changes](#8-undoing-changes)
 9. [Living with a tuned neckband](#9-living-with-a-tuned-neckband)
 10. [Using VND with Claude](#10-using-vnd-with-claude)
@@ -28,6 +28,7 @@ Longer battery life, a quieter system and a microphone that only listens when yo
 13. [FAQ](#13-faq)
 14. [Contributing](#14-contributing)
 15. [Legal](#15-legal)
+16. [Support](#16-support)
 
 ---
 
@@ -69,7 +70,7 @@ Changes are grouped in modules. You can apply a module, a profile of modules, or
 | `bloat` | Disables telemetry and loggers (modem vendor, Eden/Viture platform, Google feedback), screensavers, print services, Google Meet, Messages, Digital Wellbeing, Maps Timeline, an AOSP sample app | Those apps are unavailable until re-enabled | Safe |
 | `ai` | Disables Viture AI and its background service, the Google app (Assistant, "Hey Google", Discover), Android System Intelligence and Private Compute Services; clears the default assistant; revokes microphone access | Voice search, Live Caption and smart suggestions stop working | Moderate |
 | `startup` | Disables boot-time services with no use on a neckband: setup restore, system tracing, dynamic system updates, carrier calling (IMS), Qualcomm metrics | None for normal use | Safe |
-| `gestures` | Switches hand gestures off (stops the tracking camera) and **Headgaze Navigation** on | Volume keys are disabled while head gaze is on (Viture behavior); see [section 7](#7-tv-home-and-head-gaze-navigation) | Safe |
+| `gestures` | Switches hand gestures off (stops the tracking camera) and **Headgaze Navigation** on | Volume keys are disabled while head gaze is on (Viture behavior); see [section 7](#7-vnd-home-and-head-gaze-navigation) | Safe |
 | `background` | Blocks Teams, Outlook and streaming apps from running in the background | Their notifications arrive late or only when opened | Trade-off |
 | `experimental` | Disables Eden's assistant and gamepad service | Bluetooth game controllers may need it | Experimental |
 
@@ -242,7 +243,7 @@ If anything is wrong, run `./vnd.sh rollback --last` and see [Troubleshooting](#
 ./vnd.sh home install
 ```
 
-See [section 7](#7-tv-home-and-head-gaze-navigation) for how it behaves. The APK is also attached to each [release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) if you want it on its own; see [Downloading the APK](#downloading-the-apk).
+See [section 7](#7-vnd-home-and-head-gaze-navigation) for how it behaves. The APK is also attached to each [release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) if you want it on its own; see [Downloading the APK](#downloading-the-apk).
 
 ### Step 10: Confirm and finish
 
@@ -769,3 +770,7 @@ VND is released under the [MIT License](LICENSE). Read the full [Disclaimer](DIS
 VITURE and related product names are trademarks of their respective owner. Android, Google, Google TV, Google Play, Chromecast and YouTube are trademarks of Google LLC. Qualcomm and Snapdragon are trademarks of Qualcomm Incorporated. All other product names are trademarks of their respective owners. They are used only to identify compatible products, and their use implies no affiliation or endorsement.
 
 The repository contains no VITURE firmware, code, images, logos or documentation. Facts about VITURE's behavior are paraphrased from public sources such as [VITURE Academy](https://www.viture.com/academy/neckband/pro).
+
+## 16. Support
+
+If you like the project and want to support it, you can [buy me a coffee](https://buymeacoffee.com/aetheros). Thank you!
