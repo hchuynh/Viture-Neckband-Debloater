@@ -264,7 +264,8 @@ public class ControlService extends AccessibilityService {
         Theme.apply(t);
         styleFab();
         if (edge != null && Prefs.getInt(this, Prefs.EDGE, 1) == 1) { edge.stop(); edge.start(); }
-        h.post(this::pageMain);   // the Settings page
+        hidePopup();   // the popup window keeps the colour it was created with: rebuild it
+        h.post(this::pageMain);   // the Settings page, in the new colours
     }
 
     /** From the app-list entry: opens the controls panel. */

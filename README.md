@@ -357,10 +357,10 @@ Android installs only apps that carry a digital signature. The signature does no
 
 ### Downloading the APK
 
-Every [GitHub release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) has the matching VND Home build attached as `VNDHome-<version>.apk` (for example `VNDHome-1.2.0.apk` on v1.2.0). It is the same file as `vndhome/VNDHome.apk` in that release's source, signed with the certificate above. Check it before installing:
+Every [GitHub release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) has the matching VND Home build attached as `VNDHome-<version>.apk` (for example `VNDHome-1.2.1.apk` on v1.2.1). It is the same file as `vndhome/VNDHome.apk` in that release's source, signed with the certificate above. Check it before installing:
 
 ```bash
-apksigner verify --print-certs VNDHome-1.2.0.apk | grep SHA-256
+apksigner verify --print-certs VNDHome-1.2.1.apk | grep SHA-256
 # must print ef3dac4a5106867af16d63b4a3bbed9ecf48791c9c454b06415aba150dfb88f0
 ```
 
@@ -369,7 +369,7 @@ apksigner verify --print-certs VNDHome-1.2.0.apk | grep SHA-256
 Installing the downloaded file by hand works too, but the app only becomes useful once the permissions below are granted, and nothing is journaled:
 
 ```bash
-adb install -r VNDHome-1.2.0.apk
+adb install -r VNDHome-1.2.1.apk
 adb shell pm grant com.hoanghuynh.vndhome android.permission.WRITE_SECURE_SETTINGS
 adb shell appops set com.hoanghuynh.vndhome GET_USAGE_STATS allow
 adb shell appops set com.hoanghuynh.vndhome SYSTEM_ALERT_WINDOW allow

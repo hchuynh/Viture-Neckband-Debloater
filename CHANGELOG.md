@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-30)
+
+- VND Home: switching theme now repaints the Settings window's own background too; it kept the previous theme's colour behind the new buttons.
+
 ## 1.2.0 (2026-12-30)
 
 - **TV Home is now VND Home**, with the new package name `com.hoanghuynh.vndhome` (was `com.hoang.vhome`), ahead of Android's developer verification. Same app, same signing certificate, same features.
