@@ -31,6 +31,7 @@ public final class UnitTests {
         tour();
         gestures();
         updateCheck();
+        themes();
         System.out.println(run + " checks, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
@@ -162,5 +163,32 @@ public final class UnitTests {
         eq("other signer refused", "signed by someone else", Updater.rejectReason(P, P, 19, 20, C, "deadbeef"));
         eq("unreadable signer refused", "signed by someone else", Updater.rejectReason(P, P, 19, 20, C, null));
         eq("not an APK refused", "not an app package", Updater.rejectReason(P, null, 19, 20, C, C));
+    }
+
+    /** Purple is the default; an unknown value falls back to it; both palettes are complete and readable. */
+    static void themes() {
+        eq("default theme is VND Purple", Theme.PURPLE, Theme.valid(0));
+        eq("Classic Blue kept", Theme.BLUE, Theme.valid(1));
+        eq("unknown value falls back to purple", Theme.PURPLE, Theme.valid(7));
+        check("two themes, two names", Theme.PALETTES.length == 2 && Theme.NAMES.length == 2);
+        for (int[] p : Theme.PALETTES) check("palette has 11 colours", p.length == 11);
+        check("Classic Blue is the stock taskbar pill", Theme.PALETTES[Theme.BLUE][2] == 0xFF263054);
+        for (int[] p : Theme.PALETTES) check("text readable on popup", contrast(p[4], p[0]) >= 7);
+        for (int[] p : Theme.PALETTES) check("text on accent readable", contrast(p[7], p[6]) >= 4.5);
+        Theme.apply(Theme.BLUE);
+        eq("apply sets the accent", 0xFF6F8CFF, ControlService.ACCENT);
+        Theme.apply(Theme.PURPLE);
+        eq("apply sets the switch colour", 0xFF4A2A70, Toggle.OFF);
+    }
+
+    static double lum(int c) {
+        double[] v = {(c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0};
+        for (int i = 0; i < 3; i++) v[i] = v[i] <= 0.03928 ? v[i] / 12.92 : Math.pow((v[i] + 0.055) / 1.055, 2.4);
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
+
+    static double contrast(int a, int b) {
+        double x = lum(a), y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     }
 }

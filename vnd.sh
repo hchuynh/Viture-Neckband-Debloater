@@ -20,7 +20,7 @@ TVHOME_HOME="$TVHOME_PKG/.HomeActivity"
 TVHOME_TILE="$TVHOME_PKG/.HeadGazeTile"
 TVHOME_A11Y="$TVHOME_PKG/$TVHOME_PKG.ControlService"
 OLD_HOME_PKG="com.hoang.vhome"   # the app's name until 1.1.1 (TV Home); replaced on install, settings kept
-TVHOME_PREFS="vnd_boot_head_gaze vnd_adb_next_boot vnd_adb_popup vnd_keymap vnd_menu_key vnd_edge_controls vnd_hide_cursor vnd_home_mode vnd_dev_mode vnd_update_check vnd_onboarded vnd_profile vnd_profile_custom vnd_hold_volume_up"   # VND Home settings, removed with it
+TVHOME_PREFS="vnd_boot_head_gaze vnd_adb_next_boot vnd_adb_popup vnd_keymap vnd_menu_key vnd_edge_controls vnd_hide_cursor vnd_home_mode vnd_dev_mode vnd_update_check vnd_onboarded vnd_profile vnd_profile_custom vnd_hold_volume_up vnd_theme"   # VND Home settings, removed with it
 STOCK_HOME="com.android.launcher3/com.android.searchlauncher.SearchLauncher"
 mkdir -p "$JOURNALS" "$SNAPS" "$BACKUPS"
 

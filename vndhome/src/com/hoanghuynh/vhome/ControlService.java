@@ -37,9 +37,9 @@ import java.util.Map;
  * Settings: startup defaults, Wireless debugging, button remapping, About.
  */
 public class ControlService extends AccessibilityService {
-    // Taskbar look on the VITURE Neckband (measured from the stock launcher): pill #263054
-    static final int PILL = 0xFF263054, PANEL = 0xF0151A2E, BUTTON = 0xFF263054, FG = 0xFFE8ECF8,
-                     DIM = 0xFFA9B2CF, ACCENT = 0xFF6F8CFF, POPUP = 0xFF151A2E;
+    // Colours of the current theme (see Theme): VND Purple by default, Classic Blue matches the stock taskbar
+    static int PILL, PANEL, BUTTON, FG, DIM, ACCENT, POPUP, TRACK, ON_ACCENT, HOVER;
+    static { Theme.apply(Theme.PURPLE); }
     // In the taskbar row, just left of the Back/Home/Recents pill (dp, density 1.5 on this device)
     static final int SIZE_DP = 55, RIGHT_DP = 199, BOTTOM_DP = 7, ROW_W = 300;
     static final String REPO = "https://github.com/hchuynh/Viture-Neckband-Debloater";
@@ -248,6 +248,25 @@ public class ControlService extends AccessibilityService {
     }
 
     /** The volume-up hold: scroll and media controls (1) or the panel in the centre (2); again closes it. */
+    /** The ☰ button in the current theme's colours. */
+    private void styleFab() {
+        fab.setBackground(pressable(PILL, 999));
+        int pad = dp(14);
+        Icon menu = new Icon(Icon.MENU, FG, PILL);
+        menu.setBounds(0, 0, dp(SIZE_DP) - 2 * pad, dp(SIZE_DP) - 2 * pad);
+        fab.setCompoundDrawablesRelative(menu, null, null, null);
+        fab.setPadding(pad, pad, pad, pad);
+    }
+
+    /** Applies a theme at once: the ☰ button, the edge controls, and the Settings page, reopened in the new colours. */
+    private void applyTheme(int t) {
+        Prefs.putInt(this, Prefs.THEME, Theme.valid(t));
+        Theme.apply(t);
+        styleFab();
+        if (edge != null && Prefs.getInt(this, Prefs.EDGE, 1) == 1) { edge.stop(); edge.start(); }
+        h.post(this::pageMain);   // the Settings page
+    }
+
     /** From the app-list entry: opens the controls panel. */
     void openFromLauncher() {
         h.post(() -> { if (popup != null) hidePopup(); if (panel == null) showPanel(); reveal(); });
@@ -278,13 +297,9 @@ public class ControlService extends AccessibilityService {
                 BootReceiver.GESTURES, BootReceiver.GESTURES_OFF_FLAG})
             getContentResolver().registerContentObserver(Settings.Global.getUriFor(k), false, observer);
 
+        Theme.apply(Theme.saved(this));
         fab = new TextView(this);
-        fab.setBackground(pressable(PILL, 999));
-        int pad = dp(14);
-        Icon menu = new Icon(Icon.MENU, FG, PILL);
-        menu.setBounds(0, 0, dp(SIZE_DP) - 2 * pad, dp(SIZE_DP) - 2 * pad);
-        fab.setCompoundDrawablesRelative(menu, null, null, null);
-        fab.setPadding(pad, pad, pad, pad);
+        styleFab();
         fab.setContentDescription("VND Home controls");
         fab.setOnClickListener(v -> {
             reveal();
@@ -411,7 +426,7 @@ public class ControlService extends AccessibilityService {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4), dp(4), dp(4), dp(4));
-        bar.setBackground(round(0xFF1C2340, 999));
+        bar.setBackground(round(TRACK, 999));
         bar.addView(radioButton(Icon.WIFI, Radio.wifiOn(this), on -> { Radio.setWifi(this, on); return on; }),
             new LinearLayout.LayoutParams(dp(64), dp(44)));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(64), dp(44));
@@ -420,7 +435,7 @@ public class ControlService extends AccessibilityService {
         LinearLayout batt = new LinearLayout(this);
         batt.setOrientation(LinearLayout.HORIZONTAL);
         batt.setGravity(Gravity.CENTER);
-        batt.addView(new EdgeControls.IconView(this, Icon.BATTERY, 20, DIM, 0xFF1C2340, false), new LinearLayout.LayoutParams(dp(24), dp(24)));
+        batt.addView(new EdgeControls.IconView(this, Icon.BATTERY, 20, DIM, TRACK, false), new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView bt = text(" " + Radio.battery(this), 14, FG);
         bt.setSingleLine(true);
         batt.addView(bt);
@@ -435,9 +450,9 @@ public class ControlService extends AccessibilityService {
         android.widget.FrameLayout f = new android.widget.FrameLayout(this);
         Runnable paint = () -> {
             f.removeAllViews();
-            iv[0] = new EdgeControls.IconView(this, icon, 22, state[0] ? 0xFF0F1426 : FG, state[0] ? ACCENT : 0xFF1C2340, !state[0]);
+            iv[0] = new EdgeControls.IconView(this, icon, 22, state[0] ? ON_ACCENT : FG, state[0] ? ACCENT : TRACK, !state[0]);
             f.addView(iv[0]);
-            f.setBackground(state[0] ? pressable(ACCENT, 999) : pressable(0x001C2340, 999));
+            f.setBackground(state[0] ? pressable(ACCENT, 999) : pressable((TRACK & 0x00FFFFFF), 999));
         };
         paint.run();
         f.setOnClickListener(v -> { state[0] = t.set(!state[0]); paint.run(); });
@@ -813,7 +828,7 @@ public class ControlService extends AccessibilityService {
             TextView devBtn = iconButton(Icon.DEBUG, v -> { Prefs.putInt(this, Prefs.DEV_MODE, dev ? 0 : 1); pageMain(); });
             if (dev) {
                 devBtn.setBackground(round(ACCENT, 999));
-                Icon d = new Icon(Icon.DEBUG, 0xFF0F1426, ACCENT);
+                Icon d = new Icon(Icon.DEBUG, ON_ACCENT, ACCENT);
                 d.setBounds(0, 0, dp(26), dp(26));
                 devBtn.setCompoundDrawablesRelative(d, null, null, null);
             }
@@ -902,6 +917,8 @@ public class ControlService extends AccessibilityService {
         target.addView(cell(Icon.SCROLL, "Hold volume up", null, segmented(
             new String[]{"Scroll and media", "Quick menu", "Home"}, hold == 1 ? 0 : hold == 2 ? 1 : 2,
             i -> { Prefs.putInt(this, Prefs.HOLD_UP, i == 0 ? 1 : i == 1 ? 2 : 0); updateEventTypes(); })), cellLp());
+        target.addView(cell(Icon.SETTINGS, "Theme", null, segmented(Theme.NAMES, Theme.saved(this),
+            i -> { if (i != Theme.saved(this)) applyTheme(i); })), cellLp());
         target.addView(cols);
 
         target = left;
@@ -1041,7 +1058,7 @@ public class ControlService extends AccessibilityService {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setPadding(dp(4), dp(4), dp(4), dp(4));
-        bar.setBackground(round(0xFF1C2340, 999));
+        bar.setBackground(round(TRACK, 999));
         final TextView[] items = new TextView[options.length];
         for (int i = 0; i < options.length; i++) {
             final int idx = i;
@@ -1050,13 +1067,13 @@ public class ControlService extends AccessibilityService {
             t.setPadding(dp(18), dp(8), dp(18), dp(8));
             t.setOnClickListener(v -> {
                 for (int k = 0; k < items.length; k++) {
-                    items[k].setBackground(k == idx ? round(ACCENT, 999) : pressable(0x001C2340, 999));
-                    items[k].setTextColor(k == idx ? 0xFF0F1426 : FG);
+                    items[k].setBackground(k == idx ? round(ACCENT, 999) : pressable((TRACK & 0x00FFFFFF), 999));
+                    items[k].setTextColor(k == idx ? ON_ACCENT : FG);
                 }
                 choice.chosen(idx);
             });
-            t.setBackground(i == selected ? round(ACCENT, 999) : pressable(0x001C2340, 999));
-            t.setTextColor(i == selected ? 0xFF0F1426 : FG);
+            t.setBackground(i == selected ? round(ACCENT, 999) : pressable((TRACK & 0x00FFFFFF), 999));
+            t.setTextColor(i == selected ? ON_ACCENT : FG);
             items[i] = t;
             bar.addView(t);
         }
@@ -1389,7 +1406,7 @@ public class ControlService extends AccessibilityService {
     static android.graphics.drawable.Drawable pressable(int argb, int radius) {
         android.graphics.drawable.StateListDrawable d = new android.graphics.drawable.StateListDrawable();
         d.addState(new int[]{android.R.attr.state_pressed}, round(mix(argb, 0xFFFFFFFF, 0.24f), radius));
-        d.addState(new int[]{android.R.attr.state_hovered}, round(mix(argb, 0xFF9FB3FF, 0.18f), radius));
+        d.addState(new int[]{android.R.attr.state_hovered}, round(mix(argb, HOVER, 0.18f), radius));
         d.addState(new int[]{}, round(argb, radius));
         d.setExitFadeDuration(120);
         return d;

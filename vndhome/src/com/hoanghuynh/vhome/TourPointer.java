@@ -73,7 +73,7 @@ final class TourPointer {
             this.dir = dir; this.travel = travel;
             fill.setColor(ControlService.ACCENT);
             fill.setStyle(Paint.Style.FILL);
-            halo.setColor(0x660F1426);
+            halo.setColor((ControlService.ON_ACCENT & 0x00FFFFFF) | 0x66000000);
             halo.setStyle(Paint.Style.STROKE);
             halo.setStrokeJoin(Paint.Join.ROUND);
             halo.setStrokeWidth(c.getResources().getDisplayMetrics().density * 6);

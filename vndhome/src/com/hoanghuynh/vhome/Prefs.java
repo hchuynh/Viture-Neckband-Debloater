@@ -25,6 +25,7 @@ final class Prefs {
     static final String ONBOARDED = "vnd_onboarded";             // 1: the welcome tour was shown
     static final String PROFILE = "vnd_profile";                 // 0 Standard, 1 Cinema, 2 Work, 3 Airplane, 4 Custom
     static final String PROFILE_CUSTOM = "vnd_profile_custom";   // the Custom profile's switches (Profiles bits)
+    static final String THEME = "vnd_theme";                     // 0 (default): VND Purple, 1: Classic Blue
     static final String HOLD_UP = "vnd_hold_volume_up";          // 1 (default): holding neckband volume up shows the scroll and media controls; 2: the panel in the centre; 0: Home
 
     // Button actions
