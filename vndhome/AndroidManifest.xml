@@ -20,7 +20,8 @@
         <package android:name="com.android.launcher3"/>
         <package android:name="com.viture.launcher"/>
     </queries>
-    <application android:label="VND Home" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
+    <application android:label="VND Home" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
+        android:hardwareAccelerated="false">
         <activity android:name=".LaunchActivity" android:exported="true" android:label="VND Home"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"
             android:noHistory="true" android:taskAffinity="">

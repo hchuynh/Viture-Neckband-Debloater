@@ -8,6 +8,7 @@
 - **Updates in one tap**: when the daily check (if switched on) finds a new version, VND Home downloads it in the background and checks it first: same app, newer version, same signing certificate. A file that fails is deleted and never offered. The popup then says the update is ready, with **Install now** first (or Download from GitHub first while Play Protect is on).
 - **VND Home in the app list**, with its own icon (a home with the ☰ menu inside, in VND Purple). Opening it shows the ☰ panel; if the controls have stopped, it restarts them first, so a crash no longer needs a computer.
 - **Themes**: Settings › Theme switches between **VND Purple**, the new default, and **Classic Blue**, the look so far. The change applies at once.
+- **About 80% less memory**: 7.5 MB instead of 37 MB on the device. The overlays are drawn in software (they are small and mostly static, so the GPU renderer and its screen buffers were pure overhead), and the cursor-hiding layer shrinks from full screen to a square around the resting cursor once it knows where that is. Idle CPU stays at zero. The smoke test now fails above 20 MB.
 - README: a note on why VND Home is not on the Google Play Store.
 - Tests: 94 unit checks.
 - `vnd.sh home install | uninstall` replaces `vnd.sh tvhome …`, which still works as an alias. The app's folder is now `vndhome/` and release files are named `VNDHome-<version>.apk`.

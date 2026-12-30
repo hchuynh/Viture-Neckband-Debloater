@@ -39,7 +39,7 @@ Leave the neckband untouched during the one-minute CPU measurement. The threshol
 
 | Check | Threshold | Measured on 1.1.0 |
 |---|---|---|
-| Memory (PSS) | Under 45 MB | 19 MB |
+| Memory (PSS) | Under 20 MB | 7.5 MB |
 | Idle CPU | At most 6 ticks per minute | 0 |
 | Wakelocks | None | None |
 | Repeating alarms | None | None (the three boot re-checks are one-shot) |

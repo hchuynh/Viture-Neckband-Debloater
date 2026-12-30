@@ -17,7 +17,10 @@ import android.view.WindowManager;
  *
  * Apps report when the cursor passes over a new element; without such reports for STILL_MS the
  * cursor is probably still, so an invisible full-screen layer without a pointer icon is placed on
- * top. That layer sees the exact cursor position, which defines "still" for a head: positions are
+ * top. Its first hover event gives the resting point, and the layer then shrinks to a BOX_DP square
+ * around it: a full-screen window costs several megabytes of screen buffers, the square a fraction of
+ * that, and the cursor leaving the square means the head clearly moved. The layer sees the exact cursor
+ * position, which defines "still" for a head: positions are
  * smoothed, and the cursor counts as moved only when the smoothed position leaves a radius around
  * where it stopped, or when it moves fast. Small head tremors stay inside the radius.
  * A click on the layer removes it and replays the same tap, press or drag to the app underneath.
@@ -28,6 +31,8 @@ final class CursorHider {
     static final float SPEED_DP_PER_S = 2200f;   // a deliberate head turn, revealed at once
     static final int FAST_SAMPLES = 3;           // ...if it lasts this many samples in a row (one twitch is not a turn)
     static final float SMOOTH = 0.10f;           // weight of each new sample in the smoothed position
+    static final float BOX_DP = 2 * 1.7f * RADIUS_DP;   // the layer around the resting point, well past the radius
+    static final int SHRINK_GRACE_MS = 300;      // hover exits right after resizing are the resize itself
 
     private final AccessibilityService s;
     private final WindowManager wm;
@@ -38,6 +43,7 @@ final class CursorHider {
     private float ax, ay, sx, sy, lx, ly;   // anchor, smoothed, last raw
     private long lt;
     private boolean anchored;
+    private long shrunkAt = 0;   // when the layer became the small square; 0 while full-screen
     private int fastRun = 0;
 
     private final Runnable check = this::check;
@@ -79,6 +85,7 @@ final class CursorHider {
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSPARENT);
         anchored = false;
+        shrunkAt = 0;
         try { wm.addView(v, lp); layer = v; } catch (Exception ignored) { }
     }
 
@@ -90,7 +97,7 @@ final class CursorHider {
     void onHover(MotionEvent e) {
         float x = e.getRawX(), y = e.getRawY();
         long t = e.getEventTime();
-        if (!anchored) { ax = sx = lx = x; ay = sy = ly = y; lt = t; anchored = true; fastRun = 0; return; }
+        if (!anchored) { ax = sx = lx = x; ay = sy = ly = y; lt = t; anchored = true; fastRun = 0; shrink(x, y); return; }
         float dt = Math.max(1, t - lt) / 1000f;
         float speed = (float) Math.hypot(x - lx, y - ly) / dt;
         lx = x; ly = y; lt = t;
@@ -99,6 +106,23 @@ final class CursorHider {
         fastRun = speed > dp(SPEED_DP_PER_S) ? fastRun + 1 : 0;
         boolean fast = fastRun >= FAST_SAMPLES && Math.hypot(x - ax, y - ay) > dp(RADIUS_DP) / 2;
         if (far || fast) { reveal(); activity(); }
+    }
+
+    /** Replaces the full-screen layer by a square centred on the resting point (smaller screen buffers). */
+    private void shrink(float x, float y) {
+        if (layer == null) return;
+        int box = Math.round(dp(BOX_DP));
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) layer.getLayoutParams();
+        lp.width = box; lp.height = box;
+        lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+        lp.x = Math.round(x) - box / 2; lp.y = Math.round(y) - box / 2;
+        try { wm.updateViewLayout(layer, lp); shrunkAt = SystemClock.uptimeMillis(); } catch (Exception ignored) { }
+    }
+
+    /** The cursor left the square around the resting point: the head moved. */
+    void onExit() {
+        if (shrunkAt == 0 || SystemClock.uptimeMillis() - shrunkAt < SHRINK_GRACE_MS) return;
+        reveal(); activity();
     }
 
     private float downX, downY;
@@ -127,11 +151,14 @@ final class CursorHider {
         }
     }
 
-    /** Full-screen, fully transparent layer without a pointer icon. */
+    /** Fully transparent layer without a pointer icon: full-screen at first, then the square around the cursor. */
     static final class Layer extends View {
         private final CursorHider c;
         Layer(android.content.Context ctx, CursorHider c) { super(ctx); this.c = c; }
-        @Override public boolean onHoverEvent(MotionEvent e) { c.onHover(e); return true; }
+        @Override public boolean onHoverEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_HOVER_EXIT) c.onExit(); else c.onHover(e);
+            return true;
+        }
         @Override public boolean onTouchEvent(MotionEvent e) { c.onTouch(e); return true; }
         @Override public PointerIcon onResolvePointerIcon(MotionEvent e, int i) {
             return PointerIcon.getSystemIcon(getContext(), PointerIcon.TYPE_NULL);

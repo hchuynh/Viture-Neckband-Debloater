@@ -4,6 +4,9 @@
 
 Longer battery life, a quieter system and a microphone that only listens when you ask, for the VITURE Neckband. No root, no uninstalls, no flashing, and every change has an undo.
 
+> [!IMPORTANT]
+> **TV Home is now VND Home (1.2.0).** The helper app has a new name and package (`com.hoanghuynh.vhome`, was `com.hoang.vhome`), the script command is now `./vnd.sh home install` (`tvhome` still works), and the app's folder is `vndhome/`. Already on TV Home? Its next update shows how to move, or run `./vnd.sh home install` once: it replaces TV Home and keeps all your settings. More in [section 7](#7-vnd-home-and-head-gaze-navigation).
+
 <p align="center"><img src="docs/img/terminal-status.png" alt="vnd.sh status showing every module applied" width="760"></p>
 
 ---

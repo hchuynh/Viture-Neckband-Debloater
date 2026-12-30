@@ -36,7 +36,7 @@ chk "overlays present: button and two edge strips ($wins windows)" '[ "$wins" -g
 pid=$(S pidof $PKG)
 if [ -n "$pid" ]; then
   pss=$(S dumpsys meminfo $PKG | awk '/TOTAL PSS:/{print $3; exit}')
-  chk "memory under 45 MB PSS (${pss} KB)" '[ "${pss:-999999}" -lt 46080 ]'
+  chk "memory under 20 MB PSS (${pss} KB)" '[ "${pss:-999999}" -lt 20480 ]'
   t1=$(S cat /proc/$pid/stat | awk '{print $14+$15}'); sleep 60
   t2=$(S cat /proc/$pid/stat | awk '{print $14+$15}')
   chk "idle CPU under 6 ticks per minute ($((t2-t1)) measured; leave the device untouched)" '[ $((t2-t1)) -le 6 ]'
