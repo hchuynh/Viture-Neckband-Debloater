@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-30)
+
+- TV Home 1.1.1: hand gestures stay off. Viture's XR layer could turn them back on after the last boot re-check (for example when the glasses connect late), leaving the tracking camera draining the battery until the next reboot. The control service now watches `eden_gesture_mode` while `vnd_gestures_off` = 1 and switches it back off within a moment; the 20/60/180 s re-checks stay as a fallback. Reported, diagnosed and tested by MMagTech ([#1](https://github.com/hchuynh/Viture-Neckband-Debloater/issues/1)).
+- README, Step 2 and Step 3: placeholders instead of example values that looked like a command to copy, and a note to keep the pairing popup open ([#2](https://github.com/hchuynh/Viture-Neckband-Debloater/issues/2)).
+
 ## 1.1.0 (2026-11-01)
 
 - TV Home 1.1.0, **profiles**: Standard, Cinema, Work, Airplane and Custom, chosen from the new last row of the ☰ panel (with a › and the profile's switches as icons). Each sets head gaze and gestures (now and at startup), Wi-Fi, Bluetooth and two automatic rules: **watch mode** (head gaze steps aside during full-screen video; a volume button, or switching it on any other way, brings it back, and it steps aside again after the pointer rests 3 seconds) and the **keyboard or mouse rule** (head gaze off while one is connected). Choosing a profile closes the list; changing head gaze or gestures in Settings turns it into Custom.

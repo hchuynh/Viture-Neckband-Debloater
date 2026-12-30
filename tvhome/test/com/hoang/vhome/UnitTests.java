@@ -29,6 +29,7 @@ public final class UnitTests {
         colours();
         address();
         tour();
+        gestures();
         System.out.println(run + " checks, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
@@ -138,5 +139,13 @@ public final class UnitTests {
         eq("tour pages", 6, ControlService.TOUR.length);
         for (String[] page : ControlService.TOUR)
             check("tour page has a title and text", page.length == 2 && !page[0].isEmpty() && page[1].length() > 20);
+    }
+
+    /** Hand gestures are switched back off only when the owner asked for it (issue #1). */
+    static void gestures() {
+        check("flag on, firmware turned gestures on: reset", BootReceiver.gesturesNeedReset(1, 1));
+        check("flag on, any non-zero mode: reset", BootReceiver.gesturesNeedReset(1, 2));
+        check("flag on, already off: nothing to do (no loop)", !BootReceiver.gesturesNeedReset(1, 0));
+        check("flag off: never touched", !BootReceiver.gesturesNeedReset(0, 1));
     }
 }

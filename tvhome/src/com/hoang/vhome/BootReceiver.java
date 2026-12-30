@@ -12,7 +12,10 @@ import android.provider.Settings;
  * gestures off when the owner chose so. It also turns Wireless debugging on once, at the next boot, on request.
  * Viture's firmware resets both at startup, so they are applied at boot and re-applied after
  * 20 s, 60 s and 180 s while the XR layer starts. Gestures are touched only while the global
- * flag vnd_gestures_off = 1 (set by `vnd.sh apply gestures`, removed by its rollback).
+ * flag vnd_gestures_off = 1 (set by `vnd.sh apply gestures`, removed by its rollback). Because the
+ * XR layer can turn gestures back on later (for example when the glasses connect late), the control
+ * service also watches eden_gesture_mode and calls enforceGestures on every change; the timed
+ * re-checks stay as a fallback. Thanks to MMagTech for finding this (issue #1).
  * The firmware also clears the list of enabled accessibility services at boot; while the flag
  * vnd_tvhome_controls = 1 (set by `vnd.sh tvhome install`) the control service is added back,
  * keeping any other enabled services as they are.
@@ -38,6 +41,18 @@ public class BootReceiver extends BroadcastReceiver {
         Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
     }
 
+    /** True when the owner asked for gestures off (flag = 1) and the firmware has turned them on. */
+    static boolean gesturesNeedReset(int flag, int mode) { return flag == 1 && mode != 0; }
+
+    /** Switches hand gestures back off if needed. Writing 0 changes nothing further, so a watcher calling this cannot loop. */
+    static void enforceGestures(Context c) {
+        try {
+            if (gesturesNeedReset(Settings.Global.getInt(c.getContentResolver(), GESTURES_OFF_FLAG, 0),
+                    Settings.Global.getInt(c.getContentResolver(), GESTURES, 0)))
+                Settings.Global.putInt(c.getContentResolver(), GESTURES, 0);
+        } catch (SecurityException ignored) { /* WRITE_SECURE_SETTINGS not granted */ }
+    }
+
     static void apply(Context c) {
         try {
             if (Prefs.getInt(c, Prefs.BOOT_GAZE, 1) == 1)
@@ -48,9 +63,7 @@ public class BootReceiver extends BroadcastReceiver {
                 if (!Net.adbWifiOn(c)) Net.setAdbWifi(c, true);
                 Prefs.putInt(c, Prefs.ADB_POPUP, 1);
             }
-            if (Settings.Global.getInt(c.getContentResolver(), GESTURES_OFF_FLAG, 0) == 1
-                    && Settings.Global.getInt(c.getContentResolver(), GESTURES, 0) != 0)
-                Settings.Global.putInt(c.getContentResolver(), GESTURES, 0);
+            enforceGestures(c);
             ensureControls(c);
         } catch (SecurityException ignored) { /* WRITE_SECURE_SETTINGS not granted */ }
     }

@@ -145,11 +145,13 @@ On the neckband (menu names can differ slightly between firmware versions):
 
 ### Step 2: Pair your computer (once)
 
-On the Wireless debugging screen, tap **Pair device with pairing code**. A popup shows an address with a port and a six-digit code.
+On the Wireless debugging screen, tap **Pair device with pairing code**. A popup shows an address with a port and a six-digit code. Keep the popup open: the code stops working when it closes.
 
 ```bash
-./vnd.sh pair 192.168.1.40:41445 276798      # popup address and code
+./vnd.sh pair <ip:pairing-port> <code>
 ```
+
+Replace both with what your popup shows, without the `<` `>`. For example, if it shows `192.168.1.40:41445` and `276798`, run `./vnd.sh pair 192.168.1.40:41445 276798`.
 
 You should see `Successfully paired`. Pairing is remembered; you only repeat it if you revoke authorizations or change computer.
 
@@ -158,8 +160,10 @@ You should see `Successfully paired`. Pairing is remembered; you only repeat it 
 Close the popup. The top of the Wireless debugging screen shows **IP address & Port**. That port is different from the pairing port.
 
 ```bash
-./vnd.sh connect 192.168.1.40:44079
+./vnd.sh connect <ip:port>
 ```
+
+For example `./vnd.sh connect 192.168.1.40:44079`, with the address and port from your screen.
 
 VND confirms the model, Android version and build. The connection port changes whenever the neckband sleeps, reboots or switches wireless debugging off. When that happens, run `connect` again with the new port; no new pairing is needed.
 
@@ -342,10 +346,10 @@ Android installs only apps that carry a digital signature. The signature does no
 
 ### Downloading the APK
 
-Every [GitHub release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) has the matching TV Home build attached as `TVHome-<version>.apk` (for example `TVHome-1.1.0.apk` on v1.1.0). It is the same file as `tvhome/TVHome.apk` in that release's source, signed with the certificate above. Check it before installing:
+Every [GitHub release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) has the matching TV Home build attached as `TVHome-<version>.apk` (for example `TVHome-1.1.1.apk` on v1.1.1). It is the same file as `tvhome/TVHome.apk` in that release's source, signed with the certificate above. Check it before installing:
 
 ```bash
-apksigner verify --print-certs TVHome-1.1.0.apk | grep SHA-256
+apksigner verify --print-certs TVHome-1.1.1.apk | grep SHA-256
 # must print ef3dac4a5106867af16d63b4a3bbed9ecf48791c9c454b06415aba150dfb88f0
 ```
 
@@ -354,7 +358,7 @@ apksigner verify --print-certs TVHome-1.1.0.apk | grep SHA-256
 Installing the downloaded file by hand works too, but the app only becomes useful once the permissions below are granted, and nothing is journaled:
 
 ```bash
-adb install -r TVHome-1.1.0.apk
+adb install -r TVHome-1.1.1.apk
 adb shell pm grant com.hoang.vhome android.permission.WRITE_SECURE_SETTINGS
 adb shell appops set com.hoang.vhome GET_USAGE_STATS allow
 adb shell appops set com.hoang.vhome SYSTEM_ALERT_WINDOW allow

@@ -269,7 +269,8 @@ public class ControlService extends AccessibilityService {
         wm = getSystemService(WindowManager.class);
         keymap = Prefs.keymap(this);
         observer = new Observer(this, h);
-        for (String k : new String[]{Prefs.KEYMAP, Prefs.LEGACY_MENU_KEY, Prefs.ADB_POPUP})
+        for (String k : new String[]{Prefs.KEYMAP, Prefs.LEGACY_MENU_KEY, Prefs.ADB_POPUP,
+                BootReceiver.GESTURES, BootReceiver.GESTURES_OFF_FLAG})
             getContentResolver().registerContentObserver(Settings.Global.getUriFor(k), false, observer);
 
         fab = new TextView(this);
@@ -837,7 +838,13 @@ public class ControlService extends AccessibilityService {
         h.postDelayed(refreshAdb, 1500);
     }
 
-    void settingsChanged() {
+    void settingsChanged(Uri uri) {
+        // hand gestures: the XR layer may turn them back on at any time after boot (issue #1)
+        if (uri != null && (uri.equals(Settings.Global.getUriFor(BootReceiver.GESTURES))
+                || uri.equals(Settings.Global.getUriFor(BootReceiver.GESTURES_OFF_FLAG)))) {
+            BootReceiver.enforceGestures(this);
+            return;
+        }
         keymap = Prefs.keymap(this);
         if (Prefs.getInt(this, Prefs.ADB_POPUP, 0) == 1) waitForAdb(0);
     }
@@ -851,7 +858,7 @@ public class ControlService extends AccessibilityService {
     static final class Observer extends ContentObserver {
         private final ControlService s;
         Observer(ControlService s, Handler handler) { super(handler); this.s = s; }
-        @Override public void onChange(boolean self, Uri uri) { s.settingsChanged(); }
+        @Override public void onChange(boolean self, Uri uri) { s.settingsChanged(uri); }
     }
 
     private void pageMain() {
