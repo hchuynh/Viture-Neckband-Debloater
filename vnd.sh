@@ -15,11 +15,12 @@ SNAPS="$STATE/snapshots"
 BACKUPS="$STATE/backups"
 TARGET_FILE="$STATE/target"
 TVHOME_APK="$ROOT/vndhome/VNDHome.apk"
-TVHOME_PKG="com.hoanghuynh.vhome"
+TVHOME_PKG="com.hoanghuynh.vndhome"
 TVHOME_HOME="$TVHOME_PKG/.HomeActivity"
 TVHOME_TILE="$TVHOME_PKG/.HeadGazeTile"
 TVHOME_A11Y="$TVHOME_PKG/$TVHOME_PKG.ControlService"
-OLD_HOME_PKG="com.hoang.vhome"   # the app's name until 1.1.1 (TV Home); replaced on install, settings kept
+OLD_HOME_PKGS="com.hoang.vhome com.hoanghuynh.vhome"   # earlier package names (TV Home until 1.1.1, and a pre-release of 1.2.0); replaced on install, settings kept
+old_home_installed(){ local p; for p in $OLD_HOME_PKGS; do installed "$p" && return 0; done; return 1; }
 TVHOME_PREFS="vnd_boot_head_gaze vnd_adb_next_boot vnd_adb_popup vnd_keymap vnd_menu_key vnd_edge_controls vnd_hide_cursor vnd_home_mode vnd_dev_mode vnd_update_check vnd_onboarded vnd_profile vnd_profile_custom vnd_hold_volume_up vnd_theme"   # VND Home settings, removed with it
 STOCK_HOME="com.android.launcher3/com.android.searchlauncher.SearchLauncher"
 mkdir -p "$JOURNALS" "$SNAPS" "$BACKUPS"
@@ -421,7 +422,7 @@ cmd_restore_stock(){ preflight
   for f in "$LISTS"/pkg_*.txt; do rows "$f" | while IFS='|' read -r p r d; do installed "$p" && sh_ pm enable --user 0 "$p" >/dev/null && ok "enabled $p"; done; done
   rows "$LISTS/perms_ai.txt" | while IFS='|' read -r p perm; do sh_ pm grant "$p" "$perm" 2>/dev/null; done
   rows "$LISTS/background.txt" | while read -r p; do installed "$p" && sh_ cmd appops set "$p" RUN_ANY_IN_BACKGROUND allow; done
-  if installed "$TVHOME_PKG" || installed "$OLD_HOME_PKG"; then cmd_home uninstall; fi
+  if installed "$TVHOME_PKG" || old_home_installed; then cmd_home uninstall; fi
   for f in "$JOURNALS"/*.journal; do [ -f "$f" ] && mv "$f" "$f.undone"; done
   info "stock state restored. A reboot is recommended."; }
 
@@ -431,7 +432,7 @@ cmd_home(){ preflight; case "${1:-}" in
     [ -f "$TVHOME_APK" ] || die "missing $TVHOME_APK (build it with vndhome/build.sh)"
     installed com.google.android.videos || die "Google TV (com.google.android.videos) is not installed"
     jopen home
-    local old=0; installed "$OLD_HOME_PKG" && old=1
+    local old=0; old_home_installed && old=1
     [ "$old" = 1 ] && info "TV Home is now VND Home (new package $TVHOME_PKG): installing it and removing the old app; your settings are kept"
     a install -r "$TVHOME_APK" 2>&1 | grep -q Success || { warn "update refused (different signature?), reinstalling"; a uninstall "$TVHOME_PKG" >/dev/null 2>&1; a install "$TVHOME_APK" | grep -q Success || die "install failed"; }
     jw "uninstall|$TVHOME_PKG"
@@ -448,12 +449,12 @@ cmd_home(){ preflight; case "${1:-}" in
     local acc accon; acc="$(sh_ settings get secure enabled_accessibility_services)"; accon="$(sh_ settings get secure accessibility_enabled)"
     case ":$acc:" in *":$TVHOME_A11Y:"*) ;; *)
       jw "setting|secure|enabled_accessibility_services|$acc"; jw "setting|secure|accessibility_enabled|$accon"
-      acc="$(printf '%s' "$acc" | tr ':' '\n' | grep -v "^$OLD_HOME_PKG/" | grep -v '^null$' | paste -sd: -)"   # drop the old app's service
+      local op; for op in $OLD_HOME_PKGS; do acc="$(printf '%s' "$acc" | tr ':' '\n' | grep -v "^$op/" | grep -v '^null$' | paste -sd: -)"; done   # drop the old app's service
       if [ -z "$acc" ]; then acc="$TVHOME_A11Y"; else acc="$acc:$TVHOME_A11Y"; fi
       sh_ settings put secure enabled_accessibility_services "$acc"; sh_ settings put secure accessibility_enabled 1;; esac
     local fl; fl="$(sh_ settings get global vnd_tvhome_controls)"; jw "setting|global|vnd_tvhome_controls|$fl"
     sh_ settings put global vnd_tvhome_controls 1
-    if [ "$old" = 1 ]; then a uninstall "$OLD_HOME_PKG" >/dev/null 2>&1 && ok "old TV Home ($OLD_HOME_PKG) removed"; fi
+    if [ "$old" = 1 ]; then local op; for op in $OLD_HOME_PKGS; do installed "$op" && a uninstall "$op" >/dev/null 2>&1 && ok "old version ($op) removed"; done; fi
     ok "VND Home installed: Home opens Google TV, Home again opens the app list"
     ok "\"Head gaze\" button added to quick settings; head gaze is switched on at every boot"
     ok "floating control button enabled: Close app, Close all, Notifications, Volume, Head gaze, Settings"
@@ -464,7 +465,7 @@ cmd_home(){ preflight; case "${1:-}" in
     if [ -z "$acc" ]; then sh_ settings delete secure enabled_accessibility_services >/dev/null; else sh_ settings put secure enabled_accessibility_services "$acc"; fi
     sh_ settings delete global vnd_tvhome_controls >/dev/null
     for k in $TVHOME_PREFS; do sh_ settings delete global "$k" >/dev/null; done
-    a uninstall "$TVHOME_PKG" >/dev/null 2>&1; a uninstall "$OLD_HOME_PKG" >/dev/null 2>&1; ok "VND Home removed, stock launcher is home";;
+    a uninstall "$TVHOME_PKG" >/dev/null 2>&1; local op; for op in $OLD_HOME_PKGS; do a uninstall "$op" >/dev/null 2>&1; done; ok "VND Home removed, stock launcher is home";;
   *) die "usage: home install | uninstall";;
   esac; }
 

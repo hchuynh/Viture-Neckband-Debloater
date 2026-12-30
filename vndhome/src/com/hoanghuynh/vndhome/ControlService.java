@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.content.Intent;

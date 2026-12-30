@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.provider.Settings;

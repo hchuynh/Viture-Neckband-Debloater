@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 import android.provider.Settings;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;

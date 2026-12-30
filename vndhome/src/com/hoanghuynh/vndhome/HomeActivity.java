@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 import android.app.Activity;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;

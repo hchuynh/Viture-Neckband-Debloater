@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;

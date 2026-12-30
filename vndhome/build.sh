@@ -7,7 +7,7 @@ KS="${KEYSTORE:-vndhome.keystore}"; KP="${KEYPASS:-vndhome}"
 rm -rf build && mkdir -p build/obj
 "$BUILD_TOOLS/aapt2" compile --dir res -o build/res.zip
 "$BUILD_TOOLS/aapt2" link -o build/base.apk --manifest AndroidManifest.xml -I "$ANDROID_JAR" build/res.zip
-javac -nowarn -g:none -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR:$BUILD_TOOLS/core-lambda-stubs.jar" -d build/obj src/com/hoanghuynh/vhome/*.java
+javac -nowarn -g:none -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR:$BUILD_TOOLS/core-lambda-stubs.jar" -d build/obj src/com/hoanghuynh/vndhome/*.java
 (cd build/obj && jar cf ../classes.jar .)
 "$BUILD_TOOLS/d8" --release --lib "$ANDROID_JAR" --min-api 28 --output build build/classes.jar
 cp build/base.apk build/unsigned.apk && (cd build && zip -qj unsigned.apk classes.dex)

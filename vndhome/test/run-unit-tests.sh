@@ -5,5 +5,5 @@ set -e; cd "$(dirname "$0")/.."
 : "${ANDROID_JAR:?set ANDROID_JAR to platforms/android-33/android.jar}"
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 javac -nowarn -classpath "$ANDROID_JAR" -d "$out" \
-  src/com/hoanghuynh/vhome/*.java test/com/hoanghuynh/vhome/*.java 2>&1 | grep -v "^Note:" || true
-java -cp "$out:$ANDROID_JAR" com.hoanghuynh.vhome.UnitTests
+  src/com/hoanghuynh/vndhome/*.java test/com/hoanghuynh/vndhome/*.java 2>&1 | grep -v "^Note:" || true
+java -cp "$out:$ANDROID_JAR" com.hoanghuynh.vndhome.UnitTests

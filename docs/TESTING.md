@@ -15,7 +15,7 @@ ANDROID_JAR=/path/to/platforms/android-33/android.jar vndhome/test/run-unit-test
 # prints "N checks, 0 failed" and exits 0
 ```
 
-The tests live in `vndhome/test/com/hoanghuynh/vhome/UnitTests.java` and cover only pure functions, so they need no emulator. When you change one of these, add a check next to the existing ones:
+The tests live in `vndhome/test/com/hoanghuynh/vndhome/UnitTests.java` and cover only pure functions, so they need no emulator. When you change one of these, add a check next to the existing ones:
 
 | Function | Guards against |
 |---|---|

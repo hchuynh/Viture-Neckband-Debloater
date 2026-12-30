@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 
 import java.util.Map;
 
@@ -154,10 +154,11 @@ public final class UnitTests {
 
     /** A downloaded update is offered only if it is this app, newer, and signed with the same certificate. */
     static void updateCheck() {
-        String P = "com.hoanghuynh.vhome", C = "ef3dac4a";
+        String P = "com.hoanghuynh.vndhome", C = "ef3dac4a";
         eq("good update accepted", null, Updater.rejectReason(P, P, 19, 20, C, C));
         eq("other app refused", "a different app", Updater.rejectReason(P, "com.evil.app", 19, 20, C, C));
         eq("old TV Home package refused", "a different app", Updater.rejectReason(P, "com.hoang.vhome", 19, 20, C, C));
+        eq("pre-release package refused", "a different app", Updater.rejectReason(P, "com.hoanghuynh.vhome", 19, 20, C, C));
         eq("same version refused", "not newer than the installed version", Updater.rejectReason(P, P, 19, 19, C, C));
         eq("downgrade refused", "not newer than the installed version", Updater.rejectReason(P, P, 19, 18, C, C));
         eq("other signer refused", "signed by someone else", Updater.rejectReason(P, P, 19, 20, C, "deadbeef"));

@@ -8,7 +8,7 @@
 set -u
 T="${1:?usage: device-smoke.sh <ip:port> [--ui]}"; UI="${2:-}"
 ADB="${ADB:-adb}"; A() { "$ADB" -s "$T" "$@"; }; S() { A shell "$@" 2>/dev/null | tr -d '\r'; }
-PKG=com.hoanghuynh.vhome; pass=0; fail=0
+PKG=com.hoanghuynh.vndhome; pass=0; fail=0
 ok()  { pass=$((pass+1)); echo "  ok    $1"; }
 bad() { fail=$((fail+1)); echo "  FAIL  $1"; }
 chk() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }

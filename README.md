@@ -5,7 +5,7 @@
 Longer battery life, a quieter system and a microphone that only listens when you ask, for the VITURE Neckband. No root, no uninstalls, no flashing, and every change has an undo.
 
 > [!IMPORTANT]
-> **TV Home is now VND Home (1.2.0).** The helper app has a new name and package (`com.hoanghuynh.vhome`, was `com.hoang.vhome`), the script command is now `./vnd.sh home install` (`tvhome` still works), and the app's folder is `vndhome/`. Already on TV Home? Its next update shows how to move, or run `./vnd.sh home install` once: it replaces TV Home and keeps all your settings. More in [section 7](#7-vnd-home-and-head-gaze-navigation).
+> **TV Home is now VND Home (1.2.0).** The helper app has a new name and package (`com.hoanghuynh.vndhome`, was `com.hoang.vhome`), the script command is now `./vnd.sh home install` (`tvhome` still works), and the app's folder is `vndhome/`. Already on TV Home? Its next update shows how to move, or run `./vnd.sh home install` once: it replaces TV Home and keeps all your settings. More in [section 7](#7-vnd-home-and-head-gaze-navigation).
 
 <p align="center"><img src="docs/img/terminal-status.png" alt="vnd.sh status showing every module applied" width="760"></p>
 
@@ -300,7 +300,7 @@ T bloat        com.meig.logger                    # [safe] Diagnostic logger fro
 
 ### The helper app in one minute
 
-**VND Home** (`com.hoanghuynh.vhome`, about 65 KB) is a small companion app that ships with VND in [vndhome/](vndhome/), source code included. It was called **TV Home** (`com.hoang.vhome`) until 1.1.1; if you have it, run `./vnd.sh home install` once to move over, keeping all its settings. VND's script changes settings; VND Home adds the few things a settings change cannot do:
+**VND Home** (`com.hoanghuynh.vndhome`, about 65 KB) is a small companion app that ships with VND in [vndhome/](vndhome/), source code included. It was called **TV Home** (`com.hoang.vhome`) until 1.1.1; if you have it, run `./vnd.sh home install` once to move over, keeping all its settings. VND's script changes settings; VND Home adds the few things a settings change cannot do:
 
 > [!NOTE]
 > **Why VND Home is not on the Google Play Store.** VND Home is made for tinkering: it reaches into the neckband further than a store app is allowed to, so it needs developer permissions that only a computer can grant over adb.
@@ -332,7 +332,7 @@ It has no app screen of its own (everything lives in the panel), no background a
 |---|---|---|
 | **Default home app** | Deciding what Home opens | Settings → Apps → Default apps → Home app |
 | **Usage access** | Knowing which app was last in front, so Home can toggle between Google TV and the app list | Settings → Apps → Special app access → Usage access |
-| **Write secure settings** (`WRITE_SECURE_SETTINGS`, grantable only over adb) | Switching Viture's head-gaze setting from the button, the panel and at boot; switching Wireless debugging on or off from the Settings popup | `adb shell pm revoke com.hoanghuynh.vhome android.permission.WRITE_SECURE_SETTINGS` |
+| **Write secure settings** (`WRITE_SECURE_SETTINGS`, grantable only over adb) | Switching Viture's head-gaze setting from the button, the panel and at boot; switching Wireless debugging on or off from the Settings popup | `adb shell pm revoke com.hoanghuynh.vndhome android.permission.WRITE_SECURE_SETTINGS` |
 | **Run at startup** (`RECEIVE_BOOT_COMPLETED`) | The head-gaze check after each boot | Uninstall the app |
 | **Display over other apps** (`SYSTEM_ALERT_WINDOW`) | Letting the panel open a page while another app is in front: the Wireless debugging page (to read the port) and the GitHub link in About. Android blocks such launches from background apps otherwise | Settings → Apps → Special app access → Display over other apps |
 | **Network state** (`ACCESS_NETWORK_STATE`, granted automatically) | Showing the neckband's Wi-Fi and VPN addresses next to Wireless debugging. This is not internet access | Uninstall the app |
@@ -370,11 +370,11 @@ Installing the downloaded file by hand works too, but the app only becomes usefu
 
 ```bash
 adb install -r VNDHome-1.2.0.apk
-adb shell pm grant com.hoanghuynh.vhome android.permission.WRITE_SECURE_SETTINGS
-adb shell appops set com.hoanghuynh.vhome GET_USAGE_STATS allow
-adb shell appops set com.hoanghuynh.vhome SYSTEM_ALERT_WINDOW allow
-adb shell cmd package set-home-activity --user 0 com.hoanghuynh.vhome/.HomeActivity
-adb shell cmd statusbar add-tile com.hoanghuynh.vhome/.HeadGazeTile
+adb shell pm grant com.hoanghuynh.vndhome android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.hoanghuynh.vndhome GET_USAGE_STATS allow
+adb shell appops set com.hoanghuynh.vndhome SYSTEM_ALERT_WINDOW allow
+adb shell cmd package set-home-activity --user 0 com.hoanghuynh.vndhome/.HomeActivity
+adb shell cmd statusbar add-tile com.hoanghuynh.vndhome/.HeadGazeTile
 adb shell settings put global vnd_tvhome_controls 1
 ```
 

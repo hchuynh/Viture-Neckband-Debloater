@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 
 import android.app.Activity;
 import android.os.Bundle;

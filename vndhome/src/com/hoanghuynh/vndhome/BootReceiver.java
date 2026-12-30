@@ -1,4 +1,4 @@
-package com.hoanghuynh.vhome;
+package com.hoanghuynh.vndhome;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -21,12 +21,12 @@ import android.provider.Settings;
  * keeping any other enabled services as they are.
  */
 public class BootReceiver extends BroadcastReceiver {
-    static final String ACTION_APPLY = "com.hoanghuynh.vhome.APPLY_HEAD_GAZE";
+    static final String ACTION_APPLY = "com.hoanghuynh.vndhome.APPLY_HEAD_GAZE";
     static final long[] DELAYS = {20_000, 60_000, 180_000};
 
     static final String GESTURES = "eden_gesture_mode", GESTURES_OFF_FLAG = "vnd_gestures_off";
     static final String CONTROLS_FLAG = "vnd_tvhome_controls";
-    static final String CONTROL_SERVICE = "com.hoanghuynh.vhome/com.hoanghuynh.vhome.ControlService";
+    static final String CONTROL_SERVICE = "com.hoanghuynh.vndhome/com.hoanghuynh.vndhome.ControlService";
 
     static void ensureControls(Context c) {
         if (Settings.Global.getInt(c.getContentResolver(), CONTROLS_FLAG, 0) != 1) return;
