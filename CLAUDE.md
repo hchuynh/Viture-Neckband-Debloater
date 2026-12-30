@@ -40,3 +40,5 @@ If the local adb crashes with `fdsan` or `daemon didn't ACK` (seen in some VMs),
 ## Changing VND Home
 
 Before proposing a VND Home build for release, run the unit tests (`vndhome/test/run-unit-tests.sh`) and the read-only device smoke test (`vndhome/test/device-smoke.sh <ip:port>`), and walk the manual checklist in docs/TESTING.md with the person wearing the glasses. Never attach smoke-test screenshots anywhere: they show the person's apps and content.
+
+Every release attaches `VNDHome-<version>.apk` and the TV Home bridge `TVHome-1.2.0.apk` (source on the `tvhome-bridge` branch). TV Home 1.1.x only looks at the latest release, so without the bridge its users never learn how to move to VND Home.

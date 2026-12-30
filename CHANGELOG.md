@@ -3,6 +3,7 @@
 ## 1.2.1 (2026-12-30)
 
 - VND Home: switching theme now repaints the Settings window's own background too; it kept the previous theme's colour behind the new buttons.
+- TV Home bridge (`TVHome-1.2.0.apk`, still attached to every release so TV Home 1.1.x users find the move): it no longer checks for updates itself, and About points to Move to VND Home.
 
 ## 1.2.0 (2026-12-30)
 
