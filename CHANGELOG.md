@@ -4,6 +4,7 @@
 
 - **TV Home is now VND Home**, with the new package name `com.hoanghuynh.vhome` (was `com.hoang.vhome`), ahead of Android's developer verification. Same app, same signing certificate, same features.
 - Moving over: Android treats a new package name as a different app, so in-app updates cannot cross it. Run `./vnd.sh home install` once: it installs VND Home, moves the Home role, the quick-settings tile and the accessibility service over, removes TV Home and keeps every setting (they live in system settings, not inside the app).
+- **TV Home users are guided over**: the release also carries a last TV Home build (`TVHome-1.2.0.apk`, source on the `tvhome-bridge` branch), which TV Home 1.1.1's updater offers as usual. It works as before and, once a day until you move, shows *TV Home is now VND Home*; **Show me the command** switches Wireless debugging on and shows the exact `./vnd.sh connect … && ./vnd.sh home install` with your address.
 - **Updates in one tap**: when the daily check (if switched on) finds a new version, VND Home downloads it in the background and checks it first: same app, newer version, same signing certificate. A file that fails is deleted and never offered. The popup then says the update is ready, with **Install now** first (or Download from GitHub first while Play Protect is on).
 - README: a note on why VND Home is not on the Google Play Store.
 - Tests: 94 unit checks.
