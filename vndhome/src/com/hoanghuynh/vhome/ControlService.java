@@ -833,6 +833,13 @@ public class ControlService extends AccessibilityService {
                 devBtn.setCompoundDrawablesRelative(d, null, null, null);
             }
             devBtn.setContentDescription(dev ? "Hide Wireless debugging" : "Show Wireless debugging");   // VND Home only, not Android's Developer options
+            // switches the colour theme: VND Purple and Classic Blue (no extra row, so the page fits without scrolling)
+            int next = Theme.saved(this) == Theme.PURPLE ? Theme.BLUE : Theme.PURPLE;
+            TextView themeBtn = iconButton(Icon.THEME, v -> applyTheme(next));
+            themeBtn.setContentDescription("Theme: switch to " + Theme.NAMES[next]);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(dp(48), dp(48));
+            tl.setMarginEnd(dp(10));
+            head.addView(themeBtn, tl);
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(48), dp(48));
             dl.setMarginEnd(dp(10));
             head.addView(devBtn, dl);
@@ -917,8 +924,6 @@ public class ControlService extends AccessibilityService {
         target.addView(cell(Icon.SCROLL, "Hold volume up", null, segmented(
             new String[]{"Scroll and media", "Quick menu", "Home"}, hold == 1 ? 0 : hold == 2 ? 1 : 2,
             i -> { Prefs.putInt(this, Prefs.HOLD_UP, i == 0 ? 1 : i == 1 ? 2 : 0); updateEventTypes(); })), cellLp());
-        target.addView(cell(Icon.SETTINGS, "Theme", null, segmented(Theme.NAMES, Theme.saved(this),
-            i -> { if (i != Theme.saved(this)) applyTheme(i); })), cellLp());
         target.addView(cols);
 
         target = left;

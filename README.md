@@ -460,7 +460,7 @@ A profile is a combination of six switches, shown as icons on every profile (sla
 | Setting | What it does |
 |---|---|
 | **Hold volume up** | *Scroll and media* (default), *Quick menu* or *Home*; see [Hold volume up](#hold-volume-up) |
-| **Theme** | *VND Purple* (default) or *Classic Blue*, which matches the stock taskbar; applies at once to the ☰ button, panels, popups and edge controls |
+| **Theme** (◐ button in the Settings header) | Switches between *VND Purple* (default) and *Classic Blue*, which matches the stock taskbar; applies at once to the ☰ button, panels, popups and edge controls |
 | **Home button opens** | *Google TV* (default), *Android home* or *Viture 3D*. Home opens the one you choose; pressing Home again while it is in front opens its partner (Google TV and the Android home swap with each other; Viture 3D swaps with the Android home). *Viture 3D* brings back the original experience, at the cost of the 3D home's battery use (about one processor core); it is offered only when Viture's launcher is installed and enabled |
 | **At startup: Head gaze** | On by default. Switch it off if you prefer to start without head tracking |
 | **At startup: Hand gestures** | On is Viture's default. Off switches the gesture camera off at once and keeps it off after every restart, the biggest single battery saving (the same flag `apply gestures` sets) |

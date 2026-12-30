@@ -72,6 +72,8 @@ Run on a neckband with the glasses on, head gaze on and the Standard profile, un
 - [ ] The ☰ button fades in on hover and fades out about 2.5 seconds after the pointer stops, also when it stops on the button or during a full-screen video.
 - [ ] Every row highlights on hover and flashes on press.
 - [ ] Close app, Close all apps, Notifications, Vol − / Vol +, Head gaze switch, Settings, Profile work as labelled.
+- [ ] Settings fits without scrolling (the version shows at the bottom); the ◐ button in its header switches between VND Purple and Classic Blue at once, and back.
+- [ ] VND Home in the app list: the purple icon opens the ☰ panel; after the controls are switched off in Accessibility, opening it brings them back.
 - [ ] Header: the Wi-Fi and Bluetooth switches change the radio both ways; the battery shows "charging" when plugged in and "xx% · x h xx min" on battery.
 
 **Profiles**

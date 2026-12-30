@@ -14,7 +14,7 @@ final class Icon extends Drawable {
                      VOLUME_DOWN = 5, VOLUME_UP = 6, GAZE_ON = 7, GAZE_OFF = 8,
                      SETTINGS = 9, INFO = 10, BUTTONS = 11, DEBUG = 12, BACK = 13, STARTUP = 14, CHECK = 15,
                      UP = 16, DOWN = 17, PREV = 18, NEXT = 19, PLAY_PAUSE = 20, REWIND = 21, FORWARD = 22, SCROLL = 23, MUSIC = 24, TIMER = 25, HAND = 26, HOME = 27,
-                     WIFI = 28, BLUETOOTH = 29, FILM = 30, MOUSE = 31, BATTERY = 32;
+                     WIFI = 28, BLUETOOTH = 29, FILM = 30, MOUSE = 31, BATTERY = 32, THEME = 33;
     private final int type, fg, bg;
     private final boolean barred;   // drawn with a slash: the feature is off
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -138,6 +138,9 @@ final class Icon extends Drawable {
                 fill(fg); Path pl = new Path(); pl.moveTo(10, 9); pl.lineTo(15.5f, 12); pl.lineTo(10, 15); pl.close(); c.drawPath(pl, p); break; }
             case MOUSE:   // mouse body with a wheel line
                 stroke(); c.drawRoundRect(new RectF(6.5f, 3, 17.5f, 21), 5.5f, 5.5f, p); c.drawLine(12, 3.5f, 12, 9, p); break;
+            case THEME:   // half-filled circle, the usual sign for a colour theme
+                stroke(); c.drawCircle(12, 12, 9, p);
+                fill(fg); c.drawArc(new RectF(3, 3, 21, 21), 90, 180, true, p); break;
             case BATTERY:
                 stroke(); c.drawRoundRect(new RectF(2.5f, 7.5f, 19, 16.5f), 2, 2, p);
                 fill(fg); c.drawRect(19.5f, 10, 21.5f, 14, p); c.drawRect(5, 10, 12, 14, p); break;
