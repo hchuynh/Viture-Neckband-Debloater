@@ -16,7 +16,7 @@ Longer battery life, a quieter system and a microphone that only listens when yo
 4. [Before you start](#4-before-you-start)
 5. [Step-by-step guide](#5-step-by-step-guide)
 6. [The configurator](#6-the-configurator)
-7. [TV Home and head-gaze navigation](#7-tv-home-and-head-gaze-navigation) (the helper app, its permissions, signing, [APK download](#downloading-the-apk))
+7. [VND Home and head-gaze navigation](#7-tv-home-and-head-gaze-navigation) (the helper app, its permissions, signing, [APK download](#downloading-the-apk))
 8. [Undoing changes](#8-undoing-changes)
 9. [Living with a tuned neckband](#9-living-with-a-tuned-neckband)
 10. [Using VND with Claude](#10-using-vnd-with-claude)
@@ -47,7 +47,7 @@ Measured on one refurbished unit (model `V1231`, Android 13, build `TKQ1.240621.
 | Setup | Result |
 |---|---|
 | Stock: 3D home, hand gestures, AI services (owner's real-world experience) | about **1 hour** |
-| VND `recommended` + TV Home, full run from 100% to shutdown | **2 h 22 min** |
+| VND `recommended` + VND Home, full run from 100% to shutdown | **2 h 22 min** |
 | of which: menus and settings, first 58 min | 29.3% per hour |
 | of which: continuous YouTube live stream, steady phase | 34.9% per hour |
 
@@ -233,10 +233,10 @@ Sit down and put the glasses on:
 
 If anything is wrong, run `./vnd.sh rollback --last` and see [Troubleshooting](#12-troubleshooting).
 
-### Step 9 (optional): TV Home
+### Step 9 (optional): VND Home
 
 ```bash
-./vnd.sh tvhome install
+./vnd.sh home install
 ```
 
 See [section 7](#7-tv-home-and-head-gaze-navigation) for how it behaves. The APK is also attached to each [release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) if you want it on its own; see [Downloading the APK](#downloading-the-apk).
@@ -293,11 +293,11 @@ T bloat        com.meig.logger                    # [safe] Diagnostic logger fro
 
 ---
 
-## 7. TV Home and head-gaze navigation
+## 7. VND Home and head-gaze navigation
 
 ### The helper app in one minute
 
-**TV Home** (`com.hoang.vhome`, about 65 KB) is a small companion app that ships with VND in [tvhome/](tvhome/), source code included. VND's script changes settings; TV Home adds the few things a settings change cannot do:
+**VND Home** (`com.hoanghuynh.vhome`, about 65 KB) is a small companion app that ships with VND in [vndhome/](vndhome/), source code included. It was called **TV Home** (`com.hoang.vhome`) until 1.1.1; if you have it, run `./vnd.sh home install` once to move over, keeping all its settings. VND's script changes settings; VND Home adds the few things a settings change cannot do:
 
 | Part | What it does | Why it is needed |
 |---|---|---|
@@ -315,65 +315,65 @@ It has no app screen of its own (everything lives in the panel), no background a
 
 ### What it enables, and why
 
-`./vnd.sh tvhome install` grants each of these over adb; none of them needs root.
+`./vnd.sh home install` grants each of these over adb; none of them needs root.
 
 | Permission or role | Used for | How to revoke |
 |---|---|---|
 | **Default home app** | Deciding what Home opens | Settings → Apps → Default apps → Home app |
 | **Usage access** | Knowing which app was last in front, so Home can toggle between Google TV and the app list | Settings → Apps → Special app access → Usage access |
-| **Write secure settings** (`WRITE_SECURE_SETTINGS`, grantable only over adb) | Switching Viture's head-gaze setting from the button, the panel and at boot; switching Wireless debugging on or off from the Settings popup | `adb shell pm revoke com.hoang.vhome android.permission.WRITE_SECURE_SETTINGS` |
+| **Write secure settings** (`WRITE_SECURE_SETTINGS`, grantable only over adb) | Switching Viture's head-gaze setting from the button, the panel and at boot; switching Wireless debugging on or off from the Settings popup | `adb shell pm revoke com.hoanghuynh.vhome android.permission.WRITE_SECURE_SETTINGS` |
 | **Run at startup** (`RECEIVE_BOOT_COMPLETED`) | The head-gaze check after each boot | Uninstall the app |
 | **Display over other apps** (`SYSTEM_ALERT_WINDOW`) | Letting the panel open a page while another app is in front: the Wireless debugging page (to read the port) and the GitHub link in About. Android blocks such launches from background apps otherwise | Settings → Apps → Special app access → Display over other apps |
 | **Network state** (`ACCESS_NETWORK_STATE`, granted automatically) | Showing the neckband's Wi-Fi and VPN addresses next to Wireless debugging. This is not internet access | Uninstall the app |
 | **Internet** (`INTERNET`, granted automatically) | Only the update check and download, from `api.github.com` and GitHub's release files. Nothing is contacted while *Check for updates automatically* is off, unless you press *Check now* | Switch the check off in About |
 | **Install apps** (`REQUEST_INSTALL_PACKAGES`) | Handing a downloaded update to Android's installer, which asks you to confirm and accepts only a file signed with the same key | Settings → Apps → Special app access → Install unknown apps |
-| **Wi-Fi and Bluetooth** (`CHANGE_WIFI_STATE`, `ACCESS_WIFI_STATE`, `BLUETOOTH`, `BLUETOOTH_ADMIN`, granted automatically) | The Wi-Fi and Bluetooth switches at the top of the panel and in the profiles. Android lets apps switch the radios directly only when they target Android 9, so TV Home targets API 28; it runs normally on the neckband's Android 13 | Uninstall the app |
-| **Accessibility service** "TV Home controls" | Drawing the controls over full-screen apps, performing the Recents swipe to close apps, opening notifications, listening for the buttons you remap, reading the port on the Wireless debugging page | Settings → Accessibility → TV Home controls |
+| **Wi-Fi and Bluetooth** (`CHANGE_WIFI_STATE`, `ACCESS_WIFI_STATE`, `BLUETOOTH`, `BLUETOOTH_ADMIN`, granted automatically) | The Wi-Fi and Bluetooth switches at the top of the panel and in the profiles. Android lets apps switch the radios directly only when they target Android 9, so VND Home targets API 28; it runs normally on the neckband's Android 13 | Uninstall the app |
+| **Accessibility service** "VND Home controls" | Drawing the controls over full-screen apps, performing the Recents swipe to close apps, opening notifications, listening for the buttons you remap, reading the port on the Wireless debugging page | Settings → Accessibility → VND Home controls |
 | **Quick-settings tile** | The Head gaze button in the pull-down panel | Edit the quick-settings panel |
 
-`./vnd.sh tvhome uninstall` removes the app, all of the above and the app's own settings (`vnd_boot_head_gaze`, `vnd_adb_next_boot`, `vnd_keymap` and the others listed in `vnd.sh`) in one step, and the `tvhome` rollback journal restores the previous home app, accessibility settings and app settings.
+`./vnd.sh home uninstall` removes the app, all of the above and the app's own settings (`vnd_boot_head_gaze`, `vnd_adb_next_boot`, `vnd_keymap` and the others listed in `vnd.sh`) in one step, and the `home` rollback journal restores the previous home app, accessibility settings and app settings.
 
 ### Why the app is signed with a private key
 
 Android installs only apps that carry a digital signature. The signature does not unlock anything or grant permissions; it identifies the publisher, and Android uses it to accept an **update** only when it is signed with the same key as the installed copy. That is what stops someone from replacing your app with a modified version.
 
-- **To install the prebuilt app, you need nothing.** `tvhome/TVHome.apk` is already signed by the maintainer, and `tvhome install` installs it. The same file is attached to every [release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) (see [Downloading the APK](#downloading-the-apk)).
+- **To install the prebuilt app, you need nothing.** `vndhome/VNDHome.apk` is already signed by the maintainer, and `home install` installs it. The same file is attached to every [release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) (see [Downloading the APK](#downloading-the-apk)).
 - **The APK does not contain the private key.** It carries a signature and the maintainer's *public* certificate, which only let Android check who signed it; neither can be used to sign another app. Sharing the APK is safe.
 - **The maintainer's private key is not in this repository and never will be.** Anyone holding it could publish fake updates that Android would accept over your copy. `.gitignore` blocks key files from being committed.
-- **You can check the signature yourself.** With the Android build tools: `apksigner verify --print-certs tvhome/TVHome.apk`. The official build's certificate SHA-256 fingerprint is
-  `ef3dac4a5106867af16d63b4a3bbed9ecf48791c9c454b06415aba150dfb88f0` (from 1.0.0; the 0.x versions used `f3b8e7b88ac32dcdf4315f0250ce0003933d1685059b45979d0dbd38cc2c4287`, so moving from 0.x to 1.0.0 needs `./vnd.sh tvhome install`, which reinstalls the app and keeps its settings; in-app updates work from 1.0.0 on).
-- **If you build the app from source**, `tvhome/build.sh` creates a key of your own (`tvhome/tvhome.keystore`). Keep it if you want to update your own build later. Because your key differs from the maintainer's, Android refuses to install your build over the official one; `tvhome install` detects this, uninstalls the old copy and installs yours.
+- **You can check the signature yourself.** With the Android build tools: `apksigner verify --print-certs vndhome/VNDHome.apk`. The official build's certificate SHA-256 fingerprint is
+  `ef3dac4a5106867af16d63b4a3bbed9ecf48791c9c454b06415aba150dfb88f0` (from 1.0.0; the 0.x versions used `f3b8e7b88ac32dcdf4315f0250ce0003933d1685059b45979d0dbd38cc2c4287`, so moving from 0.x to 1.0.0 needs `./vnd.sh home install`, which reinstalls the app and keeps its settings; in-app updates work from 1.0.0 on).
+- **If you build the app from source**, `vndhome/build.sh` creates a key of your own (`vndhome/vndhome.keystore`). Keep it if you want to update your own build later. Because your key differs from the maintainer's, Android refuses to install your build over the official one; `home install` detects this, uninstalls the old copy and installs yours.
 
 ### Downloading the APK
 
-Every [GitHub release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) has the matching TV Home build attached as `TVHome-<version>.apk` (for example `TVHome-1.1.1.apk` on v1.1.1). It is the same file as `tvhome/TVHome.apk` in that release's source, signed with the certificate above. Check it before installing:
+Every [GitHub release](https://github.com/hchuynh/Viture-Neckband-Debloater/releases) has the matching VND Home build attached as `VNDHome-<version>.apk` (for example `VNDHome-1.2.0.apk` on v1.2.0). It is the same file as `vndhome/VNDHome.apk` in that release's source, signed with the certificate above. Check it before installing:
 
 ```bash
-apksigner verify --print-certs TVHome-1.1.1.apk | grep SHA-256
+apksigner verify --print-certs VNDHome-1.2.0.apk | grep SHA-256
 # must print ef3dac4a5106867af16d63b4a3bbed9ecf48791c9c454b06415aba150dfb88f0
 ```
 
-**The recommended way to install it is still `./vnd.sh tvhome install`**: it installs the app, grants every permission, journals the previous home app and accessibility settings so you can roll back, and removes everything with `tvhome uninstall`.
+**The recommended way to install it is still `./vnd.sh home install`**: it installs the app, grants every permission, journals the previous home app and accessibility settings so you can roll back, and removes everything with `home uninstall`.
 
 Installing the downloaded file by hand works too, but the app only becomes useful once the permissions below are granted, and nothing is journaled:
 
 ```bash
-adb install -r TVHome-1.1.1.apk
-adb shell pm grant com.hoang.vhome android.permission.WRITE_SECURE_SETTINGS
-adb shell appops set com.hoang.vhome GET_USAGE_STATS allow
-adb shell appops set com.hoang.vhome SYSTEM_ALERT_WINDOW allow
-adb shell cmd package set-home-activity --user 0 com.hoang.vhome/.HomeActivity
-adb shell cmd statusbar add-tile com.hoang.vhome/.HeadGazeTile
+adb install -r VNDHome-1.2.0.apk
+adb shell pm grant com.hoanghuynh.vhome android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.hoanghuynh.vhome GET_USAGE_STATS allow
+adb shell appops set com.hoanghuynh.vhome SYSTEM_ALERT_WINDOW allow
+adb shell cmd package set-home-activity --user 0 com.hoanghuynh.vhome/.HomeActivity
+adb shell cmd statusbar add-tile com.hoanghuynh.vhome/.HeadGazeTile
 adb shell settings put global vnd_tvhome_controls 1
 ```
 
-Then switch on **Settings → Accessibility → TV Home controls** on the neckband (or with adb, keeping any services already listed in `enabled_accessibility_services`). To go back, set the stock launcher as home in **Settings → Apps → Default apps** and uninstall TV Home.
+Then switch on **Settings → Accessibility → VND Home controls** on the neckband (or with adb, keeping any services already listed in `enabled_accessibility_services`). To go back, set the stock launcher as home in **Settings → Apps → Default apps** and uninstall VND Home.
 
 ### Why head gaze matters
 
 The plain Android interface has no pointer for the neckband buttons, which is why most owners stay in Viture's 3D home or keep the phone remote app open. The 3D home is also the single most expensive thing the device does. **Headgaze Navigation**, switched on by the `gestures` module, gives you a cursor driven by the glasses' motion sensors in the plain interface, so you can leave the 3D home and still navigate with your head. It does not use the camera.
 
-### What TV Home does
+### What VND Home does
 
 | You do | Result |
 |---|---|
@@ -384,13 +384,13 @@ The plain Android interface has no pointer for the neckband buttons, which is wh
 | Single press on the neckband Settings key | Viture's 3D home, unchanged |
 | Long press on the Settings key | Recenter, unchanged |
 
-TV Home has no interface of its own and uses practically no resources. It needs permissions that `tvhome install` grants over adb: **usage access**, to know whether Google TV is in front; **secure settings**, for the head-gaze button and startup routine; and the **accessibility service** for the floating controls. It requires the Google TV app to be installed.
+VND Home has no interface of its own and uses practically no resources. It needs permissions that `home install` grants over adb: **usage access**, to know whether Google TV is in front; **secure settings**, for the head-gaze button and startup routine; and the **accessibility service** for the floating controls. It requires the Google TV app to be installed.
 
 ### Floating controls
 
 The plain Android interface relies on gestures a head-gaze cursor cannot perform: closing an app means swiping its card up in Recents, and the notification shade only opens with a drag from the top edge. Full-screen apps also hide the taskbar.
 
-TV Home adds a **☰ button** in the taskbar row, just left of Back, Home and Recents, in the same shape and color. It is **invisible until you move the cursor onto its spot**, then fades in; it fades out again about 2.5 seconds after the cursor stops moving over it, also when head gaze is switched off with the pointer still on it. It works the same over full-screen apps that hide the taskbar, without covering them. Click it to open a panel above it:
+VND Home adds a **☰ button** in the taskbar row, just left of Back, Home and Recents, in the same shape and color. It is **invisible until you move the cursor onto its spot**, then fades in; it fades out again about 2.5 seconds after the cursor stops moving over it, also when head gaze is switched off with the pointer still on it. It works the same over full-screen apps that hide the taskbar, without covering them. Click it to open a panel above it:
 
 <p align="center"><img src="docs/img/button-hover.png" alt="The control button is invisible at rest and appears when the cursor reaches its spot next to Back, Home and Recents" width="640"></p>
 <p align="center"><img src="docs/img/panel.png" alt="The control panel" width="300"></p>
@@ -414,7 +414,7 @@ The panel stays open until you **click outside it**, **click the ☰ button agai
 
 ### Hold volume up
 
-With head gaze on, Viture uses the neckband buttons itself: **volume down** is the mouse button (hold it to drag), a short press of **volume up** is Back, and **holding volume up** is Home. TV Home is the Home app, so it gets that hold and can give it a better job, reachable wherever you are looking:
+With head gaze on, Viture uses the neckband buttons itself: **volume down** is the mouse button (hold it to drag), a short press of **volume up** is Back, and **holding volume up** is Home. VND Home is the Home app, so it gets that hold and can give it a better job, reachable wherever you are looking:
 
 | Settings → Hold volume up | Holding volume up |
 |---|---|
@@ -422,7 +422,7 @@ With head gaze on, Viture uses the neckband buttons itself: **volume down** is t
 | **Quick menu** | Opens the ☰ panel in the middle of the view |
 | **Home** | Goes home, as on stock Viture |
 
-Holding again closes what the first hold opened. The taskbar Home button and TV Home's own Home actions still go home: TV Home recognises the taskbar click that comes just before them. Android shows the home screen for an instant before the app comes back, a short flicker that cannot be avoided.
+Holding again closes what the first hold opened. The taskbar Home button and VND Home's own Home actions still go home: VND Home recognises the taskbar click that comes just before them. Android shows the home screen for an instant before the app comes back, a short flicker that cannot be avoided.
 
 ### Profiles
 
@@ -444,7 +444,7 @@ A profile is a combination of six switches, shown as icons on every profile (sla
 
 ### The Settings popup
 
-<p align="center"><img src="docs/img/settings.png" alt="TV Home settings: Home button, Hold volume up, startup choices, cursor, controls and buttons" width="640"></p>
+<p align="center"><img src="docs/img/settings.png" alt="VND Home settings: Home button, Hold volume up, startup choices, cursor, controls and buttons" width="640"></p>
 
 | Setting | What it does |
 |---|---|
@@ -452,10 +452,10 @@ A profile is a combination of six switches, shown as icons on every profile (sla
 | **Home button opens** | *Google TV* (default), *Android home* or *Viture 3D*. Home opens the one you choose; pressing Home again while it is in front opens its partner (Google TV and the Android home swap with each other; Viture 3D swaps with the Android home). *Viture 3D* brings back the original experience, at the cost of the 3D home's battery use (about one processor core); it is offered only when Viture's launcher is installed and enabled |
 | **At startup: Head gaze** | On by default. Switch it off if you prefer to start without head tracking |
 | **At startup: Hand gestures** | On is Viture's default. Off switches the gesture camera off at once and keeps it off after every restart, the biggest single battery saving (the same flag `apply gestures` sets) |
-| **`</>`** (top right) | Shows or hides the Wireless debugging row below. Hidden by default, since everyday users never need it. It only changes what TV Home shows: Android's Developer options and Wireless debugging itself are not touched |
-| **Wireless debugging** (with `</>` on) | Switches it on or off now; the line below shows the neckband's addresses (Wi-Fi first, then VPN such as Tailscale) and the port. Android does not let apps read the port, so TV Home briefly opens the system Wireless debugging page behind the popup, reads its "IP address & Port" line and steps back (only while the row is shown). It also picks the port up whenever you open that page yourself |
-| **Tailscale** (with `</>` on, only when Tailscale is installed) | Connects or disconnects Tailscale with the switch Tailscale offers to automation apps, and shows *Connected* or *Off*. Handy when you reach the neckband's Wireless debugging over Tailscale. TV Home cannot see whether Tailscale is logged in: if it is not, the switch does nothing |
-| *(advanced)* Wireless debugging after the next restart | `adb shell settings put global vnd_adb_next_boot 1` before rebooting: TV Home turns it on once after the restart and shows the new address and port on screen |
+| **`</>`** (top right) | Shows or hides the Wireless debugging row below. Hidden by default, since everyday users never need it. It only changes what VND Home shows: Android's Developer options and Wireless debugging itself are not touched |
+| **Wireless debugging** (with `</>` on) | Switches it on or off now; the line below shows the neckband's addresses (Wi-Fi first, then VPN such as Tailscale) and the port. Android does not let apps read the port, so VND Home briefly opens the system Wireless debugging page behind the popup, reads its "IP address & Port" line and steps back (only while the row is shown). It also picks the port up whenever you open that page yourself |
+| **Tailscale** (with `</>` on, only when Tailscale is installed) | Connects or disconnects Tailscale with the switch Tailscale offers to automation apps, and shows *Connected* or *Off*. Handy when you reach the neckband's Wireless debugging over Tailscale. VND Home cannot see whether Tailscale is logged in: if it is not, the switch does nothing |
+| *(advanced)* Wireless debugging after the next restart | `adb shell settings put global vnd_adb_next_boot 1` before rebooting: VND Home turns it on once after the restart and shows the new address and port on screen |
 | **Cursor: Hide when still** | On by default; see below |
 | **Controls: Edge controls** | On by default; see below |
 | **Controls: Sleep timer** | Off by default. Each click steps through 15, 30, 60 and 90 minutes and back to Off. When time is up, playback pauses and the screen locks, so the glasses go dark. While it runs, the ☰ panel shows the time left with a one-click cancel. It does not survive a restart |
@@ -467,7 +467,7 @@ Back closes the popup, or returns to the previous page inside it. The panel and 
 
 Leave Wireless debugging off when you are not using a computer: anyone you paired can reach the neckband while it is on.
 
-**Buttons.** Choose a new job for the neckband volume buttons, the controller Menu key, or any other controller button (*Add another button*, then press it): open TV Home controls, Back, Home, Recent apps, Notifications, Close app, Play/pause, Head gaze on/off, Volume up/down, Do nothing, or its original function. Two limits come from the system, not from TV Home:
+**Buttons.** Choose a new job for the neckband volume buttons, the controller Menu key, or any other controller button (*Add another button*, then press it): open VND Home controls, Back, Home, Recent apps, Notifications, Close app, Play/pause, Head gaze on/off, Volume up/down, Do nothing, or its original function. Two limits come from the system, not from VND Home:
 
 - While head gaze is on, Viture uses the neckband volume buttons to click. Their new job applies only while head gaze is off.
 - The power button and the neckband mode button are handled by the system before any app sees them, so they cannot be remapped.
@@ -476,20 +476,20 @@ Leave Wireless debugging off when you are not using a computer: anyone you paire
 
 ### Welcome tour and updates
 
-The first time TV Home runs (and once after updating to 1.0.0), a short tour explains the controls button, the edge controls, the hiding cursor and Settings, with bouncing arrows pointing at the ☰ button and at the screen edges as it talks about them. Its last page asks whether TV Home may check for updates; the answer can be changed any time in About, where the tour can also be replayed.
+The first time VND Home runs (and once after updating to 1.0.0), a short tour explains the controls button, the edge controls, the hiding cursor and Settings, with bouncing arrows pointing at the ☰ button and at the screen edges as it talks about them. Its last page asks whether VND Home may check for updates; the answer can be changed any time in About, where the tour can also be replayed.
 
-With automatic checks on, TV Home reads the latest release of this repository on GitHub at most once a day. When a newer version exists, a popup offers **Download from GitHub**, **Install here**, **Not now** or **Skip this version** (never asked again for that version), and the Settings footer shows *Update available* on the right.
+With automatic checks on, VND Home reads the latest release of this repository on GitHub at most once a day. When a newer version exists, a popup offers **Download from GitHub**, **Install here**, **Not now** or **Skip this version** (never asked again for that version), and the Settings footer shows *Update available* on the right.
 
-- **Download from GitHub** opens the release page in the browser; open the downloaded `TVHome-<version>.apk` to install it, or run `./vnd.sh tvhome install` from a computer.
-- **Install here** downloads the APK and hands it to Android's installer, which asks you to confirm and accepts only a file signed with the same key. It works only while **Google Play Protect** scanning is off: Play Protect blocks an app with an accessibility service from installing its own update (it reports it as a harmful app), so with Play Protect on, TV Home greys this button out and explains why. Switching Play Protect off is your call and your risk; switch it back on after updating. `./vnd.sh tvhome install` grants the install permission; a copy installed by hand asks once to allow installing apps.
+- **Download from GitHub** opens the release page in the browser; open the downloaded `VNDHome-<version>.apk` to install it, or run `./vnd.sh home install` from a computer.
+- **Install here** downloads the APK and hands it to Android's installer, which asks you to confirm and accepts only a file signed with the same key. It works only while **Google Play Protect** scanning is off: Play Protect blocks an app with an accessibility service from installing its own update (it reports it as a harmful app), so with Play Protect on, VND Home greys this button out and explains why. Switching Play Protect off is your call and your risk; switch it back on after updating. `./vnd.sh home install` grants the install permission; a copy installed by hand asks once to allow installing apps.
 
 ### Hide the cursor when still
 
 With **Cursor → Hide when still** on (the default), the head-gaze cursor disappears after about 5 seconds without moving, so it does not sit in the middle of a film. It comes back as soon as you really move your head, or when you click.
 
-A head is never perfectly still, so "still" allows for tremor: TV Home smooths the cursor position and only counts a move when it leaves a radius of about 90 dp around the resting point, or when the head turns quickly (fast for at least three cursor samples in a row, so a twitch does not count). A click while the cursor is hidden is not lost: TV Home brings the cursor back and passes the same tap, press or drag to the app underneath.
+A head is never perfectly still, so "still" allows for tremor: VND Home smooths the cursor position and only counts a move when it leaves a radius of about 90 dp around the resting point, or when the head turns quickly (fast for at least three cursor samples in a row, so a twitch does not count). A click while the cursor is hidden is not lost: VND Home brings the cursor back and passes the same tap, press or drag to the app underneath.
 
-How it works, for the curious: Android gives apps no global cursor position. Apps do report when the cursor passes over a new element, so 5 seconds without such a report means "probably still". TV Home then places an invisible full-screen layer without a pointer icon, which hides the cursor and, from then on, sees the exact position used for the tolerance above. The layer is removed the moment you move or click. Switching the option off also stops the hover reports, so it costs nothing when unused.
+How it works, for the curious: Android gives apps no global cursor position. Apps do report when the cursor passes over a new element, so 5 seconds without such a report means "probably still". VND Home then places an invisible full-screen layer without a pointer icon, which hides the cursor and, from then on, sees the exact position used for the tolerance above. The layer is removed the moment you move or click. Switching the option off also stops the hover reports, so it costs nothing when unused.
 
 ### Edge controls
 
@@ -523,36 +523,36 @@ Both stay open while you use them (pressing a media button never closes them), a
 
 The invisible spot still answers clicks, so it works even if a cursor never sends hover events. It is the size of one taskbar button; the rest of the screen is unaffected. The icons are original line drawings made in code, so the app bundles no third-party icon set.
 
-The controls run as an Android **accessibility service** called *TV Home controls*, the only kind of app allowed to draw over full-screen apps and perform gestures without root. It reads the screen in two cases only: the Recents screen when you press a Close button, and the "IP address & Port" line of the system Wireless debugging page. It does nothing else in the background, and stores or sends nothing. `tvhome install` enables it next to any accessibility services you already use; `tvhome uninstall` removes only it. You can also switch it off in **Settings → Accessibility → TV Home controls**. Viture's firmware clears enabled accessibility services at every boot, so TV Home switches its own service back on during its startup routine (and only its own); to keep it off permanently, run `tvhome uninstall` or roll back its journal.
+The controls run as an Android **accessibility service** called *VND Home controls*, the only kind of app allowed to draw over full-screen apps and perform gestures without root. It reads the screen in two cases only: the Recents screen when you press a Close button, and the "IP address & Port" line of the system Wireless debugging page. It does nothing else in the background, and stores or sends nothing. `home install` enables it next to any accessibility services you already use; `home uninstall` removes only it. You can also switch it off in **Settings → Accessibility → VND Home controls**. Viture's firmware clears enabled accessibility services at every boot, so VND Home switches its own service back on during its startup routine (and only its own); to keep it off permanently, run `home uninstall` or roll back its journal.
 
 Closing apps is about tidiness, not battery: Android's app freezer already freezes apps left in the background after about 10 minutes, so they stop using power.
 
 ### Head gaze on and gestures off at every startup
 
-Viture's firmware switches Headgaze Navigation off, and hand gestures back on, at every boot. Unless you switched *Head gaze* off under *At startup* in the Settings popup, TV Home switches it back on as soon as the device starts, then checks again after 20 seconds, 1 minute and 3 minutes, while Viture's XR layer finishes starting. You can still switch it off during a session with the button below; the next restart turns it on again.
+Viture's firmware switches Headgaze Navigation off, and hand gestures back on, at every boot. Unless you switched *Head gaze* off under *At startup* in the Settings popup, VND Home switches it back on as soon as the device starts, then checks again after 20 seconds, 1 minute and 3 minutes, while Viture's XR layer finishes starting. You can still switch it off during a session with the button below; the next restart turns it on again.
 
-Hand gestures are handled the same way, but only if you chose them off: `apply gestures` sets the flag `vnd_gestures_off`, and while it is set TV Home switches gestures off again after each boot, which keeps the tracking camera from draining the battery. Rolling back the `gestures` journal or running `restore-stock` removes the flag, and TV Home then leaves gestures alone. A double press on the Settings key still toggles gestures during a session.
+Hand gestures are handled the same way, but only if you chose them off: `apply gestures` sets the flag `vnd_gestures_off`, and while it is set VND Home switches gestures off again after each boot, which keeps the tracking camera from draining the battery. Rolling back the `gestures` journal or running `restore-stock` removes the flag, and VND Home then leaves gestures alone. A double press on the Settings key still toggles gestures during a session.
 
 ### The Head gaze button
 
 <img src="docs/img/headgaze-tile.png" alt="The Head gaze quick-settings tile" width="200" align="right">
 
-`tvhome install` adds a **Head gaze** button to the pull-down quick settings panel. Tap it to switch head tracking on or off. Viture disables volume keys while head gaze is on, so this is also the quick way to change volume: switch it off, adjust, switch it on.
+`home install` adds a **Head gaze** button to the pull-down quick settings panel. Tap it to switch head tracking on or off. Viture disables volume keys while head gaze is on, so this is also the quick way to change volume: switch it off, adjust, switch it on.
 
-### Removing TV Home
+### Removing VND Home
 
 ```bash
-./vnd.sh tvhome uninstall
+./vnd.sh home uninstall
 ```
 
 Without a computer: **Settings → Apps → Default apps → Home app** and choose the stock launcher.
 
 ### Building it yourself
 
-The source is in [tvhome/](tvhome/). With a JDK and the Android SDK:
+The source is in [vndhome/](vndhome/). With a JDK and the Android SDK:
 
 ```bash
-BUILD_TOOLS=~/Android/Sdk/build-tools/34.0.0 ANDROID_JAR=~/Android/Sdk/platforms/android-33/android.jar ./tvhome/build.sh
+BUILD_TOOLS=~/Android/Sdk/build-tools/34.0.0 ANDROID_JAR=~/Android/Sdk/platforms/android-33/android.jar ./vndhome/build.sh
 ```
 
 A self-built APK is signed with your own key; see [Why the app is signed with a private key](#why-the-app-is-signed-with-a-private-key).
@@ -570,7 +570,7 @@ From the most precise to the most complete:
 | `./vnd.sh rollback <journal>` | One specific run |
 | `./vnd.sh rollback --all` | Every run, newest first |
 | `./vnd.sh configure` → `stock all` → `apply` | Everything, item by item, with a preview |
-| `./vnd.sh restore-stock` | Every setting to Viture's stock value, every listed app re-enabled, TV Home removed |
+| `./vnd.sh restore-stock` | Every setting to Viture's stock value, every listed app re-enabled, VND Home removed |
 
 Without a computer, a disabled app can be re-enabled from **Settings → Apps → See all apps → (app) → Enable**. A factory reset restores everything in the worst case, and erases your data.
 
@@ -580,7 +580,7 @@ Without a computer, a disabled app can be re-enabled from **Settings → Apps �
 
 - **Sleep instead of shutting down.** A short press on the power button sleeps the device; it resumes in about a second. Deep sleep uses very little battery. Unplug the glasses for long pauses.
 - **Brightness is your biggest remaining lever.** The neckband powers the glasses; lower brightness and the dimming level save more than any setting.
-- **Avoid resting in the 3D home.** Open your app and stay there, or use TV Home.
+- **Avoid resting in the 3D home.** Open your app and stay there, or use VND Home.
 - **Watch the Settings key double press.** It switches hand gestures, and the camera, back on. Double press again to switch them off, or run `apply gestures`.
 - **After a Viture system update,** run `./vnd.sh status`. Updates can re-enable system apps; `apply recommended` puts your choices back.
 - **Location.** Switch it on from quick settings when an app needs it.
@@ -649,7 +649,7 @@ Change
   configure --import <f>       make the device match a file
   apply <module...>            radios ui bloat ai startup gestures background experimental
   apply recommended | all
-  tvhome install | uninstall   Google TV home + Head gaze button
+  home install | uninstall   Google TV home + Head gaze button
 
 Undo
   journals                     list rollback journals
@@ -688,9 +688,9 @@ Environment
 | adb crashes with `fdsan` or `daemon didn't ACK` | Some adb builds crash on mDNS inside virtual machines. Prefix commands with `VND_NO_MDNS=1`. |
 | `this is '…', not a VITURE Neckband` | VND only supports model `V1231`. `--force` overrides it at your own risk. |
 | Volume keys do nothing | Head gaze is on (Viture behavior). Use the floating ☰ button → Volume, or switch head gaze off. |
-| Hand gestures came back | A double press on the Settings key toggles them: double press again. After a reboot they are switched off automatically once `apply gestures` has run with TV Home installed. |
+| Hand gestures came back | A double press on the Settings key toggles them: double press again. After a reboot they are switched off automatically once `apply gestures` has run with VND Home installed. |
 | No cursor in the plain interface | Head gaze is off. Use the floating ☰ button → Head gaze, or `apply gestures`. |
-| The ☰ button is missing | It is invisible until the cursor hovers over its spot, just left of Back/Home/Recents. If it never appears after a reboot, you are on TV Home 0.6.0 or older, whose service is switched off by the firmware at boot: run `tvhome install` again to get the current version, which restores it by itself. |
+| The ☰ button is missing | It is invisible until the cursor hovers over its spot, just left of Back/Home/Recents. If it never appears after a reboot, you are on VND Home 0.6.0 or older, whose service is switched off by the firmware at boot: run `home install` again to get the current version, which restores it by itself. |
 | Close app did nothing | Recents took longer than usual to open. Press it again; on a slow first launch after boot this can happen once. |
 | A Bluetooth controller stopped working | Roll back the `experimental` journal or `configure` → set `com.eden.vaservice` to stock. |
 | An app you need is missing | It was disabled. `configure`, set it to stock, `apply`. |
@@ -738,9 +738,9 @@ Contributions are welcome, especially measurements from other firmware versions.
 - **Never move items out of** `lists/never_touch.txt` without a test on a real device and a rollback plan in the pull request.
 - **Do not commit** device snapshots, backups, signing keys or anything from `state/`.
 - **Do not add** VITURE firmware files, extracted APKs, logos, screenshots of copyrighted UI or text copied from VITURE documentation. Link to public sources and paraphrase.
-- **Screenshots** in `docs/img/` show only VND and TV Home over neutral Android screens. Any screenshot with third-party content (posters, artwork, other brands' icons) or personal data (account names, network names, profile pictures) must be blurred before it is committed.
+- **Screenshots** in `docs/img/` show only VND and VND Home over neutral Android screens. Any screenshot with third-party content (posters, artwork, other brands' icons) or personal data (account names, network names, profile pictures) must be blurred before it is committed.
 - Keep `vnd.sh` compatible with bash 3.2 (macOS default) and run `shellcheck` before submitting.
-- **TV Home changes** pass the three test layers in [docs/TESTING.md](docs/TESTING.md): `tvhome/test/run-unit-tests.sh`, the read-only `tvhome/test/device-smoke.sh` on a neckband, and the manual checklist with the glasses on.
+- **VND Home changes** pass the three test layers in [docs/TESTING.md](docs/TESTING.md): `vndhome/test/run-unit-tests.sh`, the read-only `vndhome/test/device-smoke.sh` on a neckband, and the manual checklist with the glasses on.
 
 ---
 

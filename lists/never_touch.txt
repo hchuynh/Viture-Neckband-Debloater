@@ -29,4 +29,5 @@ com.eden.aircast
 com.eden.screenshot
 com.eden.screenrecord
 com.eden.videoplayer.main
+com.hoanghuynh.vhome
 com.hoang.vhome

@@ -28,6 +28,6 @@ VITURE, Android, Google TV and all other product names are trademarks of their
 respective owners and are used only to identify compatible products.
 
 The repository contains no third-party source code, firmware, images or
-documentation. The TV Home app is built with the Android SDK, which is subject
+documentation. The VND Home app is built with the Android SDK, which is subject
 to its own license terms, and references a standard Android system icon at
 runtime without bundling it. See DISCLAIMER.md for the full disclaimer.

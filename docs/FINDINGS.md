@@ -29,13 +29,13 @@ The battery screen shows one "Android System" entry for UID 1000. On this device
 
 Disney+ and YouTube, while actually playing video, used less CPU than the 3D home.
 
-**Action:** `ai` module disables the AI service; head gaze plus TV Home let you leave the 3D home.
+**Action:** `ai` module disables the AI service; head gaze plus VND Home let you leave the 3D home.
 
 ## 3. Runtime: before and after
 
 **Before.** With the stock setup (3D home, hand gestures, AI services), the owner's real-world runtime was about 1 hour. Android's average across the first battery cycle (about 1.5 A) understated the worst case, because it mixed heavy stretches with lighter ones; with the camera, the 3D home and the AI service active together the draw is far higher.
 
-**After.** With VND `recommended` and TV Home, one `battery-test` run from 100% to automatic shutdown lasted **2 h 22 min** (29 October 2026):
+**After.** With VND `recommended` and VND Home, one `battery-test` run from 100% to automatic shutdown lasted **2 h 22 min** (29 October 2026):
 
 | Phase | Minutes | Level | Voltage | Drain |
 |---|---|---|---|---|
@@ -76,11 +76,11 @@ Owners asked for a fixed pointer in the middle of the view, with the screen movi
 - **No switch for it.** Head gaze reads only two settings: `viture_settings_enable_head_gaze` and `viture_settings_forbid_head_gaze`. `eden_cursor_mode` exists but changes nothing visible.
 - **No way in for other apps.** The XR service and its head-pose data are protected by a signature permission, so only Viture-signed software can bind to them. A third-party app cannot read head orientation, so it cannot draw its own centred pointer either.
 
-A centred pointer therefore needs a change in Viture's firmware. TV Home leaves head gaze as Viture designed it.
+A centred pointer therefore needs a change in Viture's firmware. VND Home leaves head gaze as Viture designed it.
 
 ## 8. Buttons
 
-The neckband reports four buttons: Volume up and Volume down (also used to click while head gaze is on), Power, and a mode button that Android sees as `F4`. Power and the mode button are handled by the system before accessibility services receive them, so TV Home can remap the volume buttons (while head gaze is off) and any controller button, not those two. While head gaze is on, the volume buttons do not reach apps either: Viture turns them into click and Back itself, which a key log confirmed, so long presses cannot be used for shortcuts.
+The neckband reports four buttons: Volume up and Volume down (also used to click while head gaze is on), Power, and a mode button that Android sees as `F4`. Power and the mode button are handled by the system before accessibility services receive them, so VND Home can remap the volume buttons (while head gaze is off) and any controller button, not those two. While head gaze is on, the volume buttons do not reach apps either: Viture turns them into click and Back itself, which a key log confirmed, so long presses cannot be used for shortcuts.
 
 ## Things deliberately left alone
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-30)
+
+- **TV Home is now VND Home**, with the new package name `com.hoanghuynh.vhome` (was `com.hoang.vhome`), ahead of Android's developer verification. Same app, same signing certificate, same features.
+- Moving over: Android treats a new package name as a different app, so in-app updates cannot cross it. Run `./vnd.sh home install` once: it installs VND Home, moves the Home role, the quick-settings tile and the accessibility service over, removes TV Home and keeps every setting (they live in system settings, not inside the app).
+- `vnd.sh home install | uninstall` replaces `vnd.sh tvhome …`, which still works as an alias. The app's folder is now `vndhome/` and release files are named `VNDHome-<version>.apk`.
+
 ## 1.1.1 (2026-12-30)
 
 - TV Home 1.1.1: hand gestures stay off. Viture's XR layer could turn them back on after the last boot re-check (for example when the glasses connect late), leaving the tracking camera draining the battery until the next reboot. The control service now watches `eden_gesture_mode` while `vnd_gestures_off` = 1 and switches it back off within a moment; the 20/60/180 s re-checks stay as a fallback. Reported, diagnosed and tested by MMagTech ([#1](https://github.com/hchuynh/Viture-Neckband-Debloater/issues/1)).

@@ -1,4 +1,4 @@
-# Testing TV Home
+# Testing VND Home
 
 Every release goes through three layers, cheapest first. A release is ready when all three pass on a real neckband.
 
@@ -11,11 +11,11 @@ Every release goes through three layers, cheapest first. A release is ready when
 ## 1. Unit tests
 
 ```bash
-ANDROID_JAR=/path/to/platforms/android-33/android.jar tvhome/test/run-unit-tests.sh
+ANDROID_JAR=/path/to/platforms/android-33/android.jar vndhome/test/run-unit-tests.sh
 # prints "N checks, 0 failed" and exits 0
 ```
 
-The tests live in `tvhome/test/com/hoang/vhome/UnitTests.java` and cover only pure functions, so they need no emulator. When you change one of these, add a check next to the existing ones:
+The tests live in `vndhome/test/com/hoanghuynh/vhome/UnitTests.java` and cover only pure functions, so they need no emulator. When you change one of these, add a check next to the existing ones:
 
 | Function | Guards against |
 |---|---|
@@ -31,8 +31,8 @@ The tests live in `tvhome/test/com/hoang/vhome/UnitTests.java` and cover only pu
 ## 2. Device smoke test
 
 ```bash
-ADB=/path/to/adb tvhome/test/device-smoke.sh <ip:port>        # read-only
-ADB=/path/to/adb tvhome/test/device-smoke.sh <ip:port> --ui   # also presses Home once and saves a screenshot
+ADB=/path/to/adb vndhome/test/device-smoke.sh <ip:port>        # read-only
+ADB=/path/to/adb vndhome/test/device-smoke.sh <ip:port> --ui   # also presses Home once and saves a screenshot
 ```
 
 Leave the neckband untouched during the one-minute CPU measurement. The thresholds come from measured 1.1.0 values, with headroom:
@@ -52,8 +52,8 @@ The screenshot from `--ui` may show the apps and content on the device: review i
 Run on a neckband with the glasses on, head gaze on and the Standard profile, unless a step says otherwise. Mark each line; any failure blocks the release.
 
 **Install and first run**
-- [ ] `./vnd.sh tvhome install` from the previous release succeeds, keeps TV Home's settings and prints a journal path.
-- [ ] After a reboot, head gaze comes back on, the ☰ button appears on hover, and the control service is enabled (Viture clears it at boot; TV Home restores it).
+- [ ] `./vnd.sh home install` from the previous release succeeds, keeps VND Home's settings and prints a journal path.
+- [ ] After a reboot, head gaze comes back on, the ☰ button appears on hover, and the control service is enabled (Viture clears it at boot; VND Home restores it).
 - [ ] On a fresh install, the welcome tour opens after about 4 seconds; arrows point at the ☰ button and both edges; Skip and Done work; the last page's update switch is saved.
 
 **Home**
@@ -98,12 +98,12 @@ Run on a neckband with the glasses on, head gaze on and the Standard profile, un
 - [ ] Skip this version: not offered again for that version.
 
 **Rollback**
-- [ ] `./vnd.sh rollback --last` after `tvhome install` restores the previous home app and settings; `./vnd.sh tvhome uninstall` removes the app and every `vnd_*` setting it created.
+- [ ] `./vnd.sh rollback --last` after `home install` restores the previous home app and settings; `./vnd.sh home uninstall` removes the app and every `vnd_*` setting it created.
 
 ## Before tagging a release
 
 1. Unit tests pass; the device smoke test passes on the release build.
 2. The manual checklist is complete on a neckband.
-3. `apksigner verify --print-certs tvhome/TVHome.apk` prints the published certificate fingerprint.
-4. The version in `tvhome/AndroidManifest.xml`, `vnd.sh` and CHANGELOG agree.
-5. The APK attached to the GitHub release is byte-for-byte `tvhome/TVHome.apk` at the tagged commit (compare SHA-256 after downloading it back).
+3. `apksigner verify --print-certs vndhome/VNDHome.apk` prints the published certificate fingerprint.
+4. The version in `vndhome/AndroidManifest.xml`, `vnd.sh` and CHANGELOG agree.
+5. The APK attached to the GitHub release is byte-for-byte `vndhome/VNDHome.apk` at the tagged commit (compare SHA-256 after downloading it back).

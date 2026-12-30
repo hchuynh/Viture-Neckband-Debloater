@@ -14,7 +14,7 @@ You are helping someone tune a VITURE Neckband with `vnd.sh`. The person may not
 - Never edit `lists/never_touch.txt` or move a package out of it. If the person wants something on that list disabled, explain the risk and decline.
 - Apply one module at a time when the person is new to this, and report what each one changed.
 - `experimental` and `background` need the person's explicit consent after you explain the trade-off (Bluetooth controllers; late notifications).
-- After `gestures` or `tvhome install`, ask the person to put on the glasses and confirm: the head-gaze cursor follows, neckband buttons click, Home behaves as described. If anything fails, roll back that journal immediately.
+- After `gestures` or `home install`, ask the person to put on the glasses and confirm: the head-gaze cursor follows, neckband buttons click, Home behaves as described. If anything fails, roll back that journal immediately.
 - For per-item choices, do not edit the lists. Run `./vnd.sh configure --export vnd.conf`, change the `T`/`S` letters the person asked for, show the diff with `configure --import vnd.conf --dry-run`, then import with `--yes` after their OK. The interactive `configure` screen is for humans at a terminal.
 - Every apply prints a journal path. Mention it; `./vnd.sh rollback --last` undoes the latest run, `restore-stock` undoes everything.
 
@@ -27,7 +27,7 @@ You are helping someone tune a VITURE Neckband with `vnd.sh`. The person may not
 
 ## Connection drops
 
-The wireless debugging port changes after sleep, reboot, Wi-Fi reconnects or toggling. When commands fail with `unreachable` or `Connection refused`, do not scan ports or retry in a loop: ask the person for the new "IP address & Port" and run `connect` again. Suggest raising the screen timeout while working. If TV Home is installed, the person can open ☰ → Settings to see the current address and port, or, before a reboot, run `adb shell settings put global vnd_adb_next_boot 1` so the new address appears on screen after it.
+The wireless debugging port changes after sleep, reboot, Wi-Fi reconnects or toggling. When commands fail with `unreachable` or `Connection refused`, do not scan ports or retry in a loop: ask the person for the new "IP address & Port" and run `connect` again. Suggest raising the screen timeout while working. If VND Home is installed, the person can open ☰ → Settings to see the current address and port, or, before a reboot, run `adb shell settings put global vnd_adb_next_boot 1` so the new address appears on screen after it.
 
 If the local adb crashes with `fdsan` or `daemon didn't ACK` (seen in some VMs), prefix commands with `VND_NO_MDNS=1`.
 
@@ -35,8 +35,8 @@ If the local adb crashes with `fdsan` or `daemon didn't ACK` (seen in some VMs),
 
 - "Android System" in the battery screen is UID 1000: Viture's XR layer, Viture's 3D home, the AI service and vendor services together. `analyze` breaks it down.
 - The battery estimate lags after big changes. `reset-stats` and 30 to 60 minutes of use give a clean reading; discharge steps in `dumpsys batterystats` are the ground truth.
-- Head gaze disables volume keys (Viture behavior). The TV Home quick-settings tile toggles it.
+- Head gaze disables volume keys (Viture behavior). The VND Home quick-settings tile toggles it.
 
-## Changing TV Home
+## Changing VND Home
 
-Before proposing a TV Home build for release, run the unit tests (`tvhome/test/run-unit-tests.sh`) and the read-only device smoke test (`tvhome/test/device-smoke.sh <ip:port>`), and walk the manual checklist in docs/TESTING.md with the person wearing the glasses. Never attach smoke-test screenshots anywhere: they show the person's apps and content.
+Before proposing a VND Home build for release, run the unit tests (`vndhome/test/run-unit-tests.sh`) and the read-only device smoke test (`vndhome/test/device-smoke.sh <ip:port>`), and walk the manual checklist in docs/TESTING.md with the person wearing the glasses. Never attach smoke-test screenshots anywhere: they show the person's apps and content.

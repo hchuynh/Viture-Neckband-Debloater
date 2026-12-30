@@ -6,7 +6,7 @@
 #  Works with bash 3.2+ (macOS default) and Linux.
 # =============================================================================
 set -u
-VERSION="1.1.1"
+VERSION="1.2.0"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 LISTS="$ROOT/lists"
 STATE="$ROOT/state"
@@ -14,12 +14,13 @@ JOURNALS="$STATE/journals"
 SNAPS="$STATE/snapshots"
 BACKUPS="$STATE/backups"
 TARGET_FILE="$STATE/target"
-TVHOME_APK="$ROOT/tvhome/TVHome.apk"
-TVHOME_PKG="com.hoang.vhome"
+TVHOME_APK="$ROOT/vndhome/VNDHome.apk"
+TVHOME_PKG="com.hoanghuynh.vhome"
 TVHOME_HOME="$TVHOME_PKG/.HomeActivity"
 TVHOME_TILE="$TVHOME_PKG/.HeadGazeTile"
 TVHOME_A11Y="$TVHOME_PKG/$TVHOME_PKG.ControlService"
-TVHOME_PREFS="vnd_boot_head_gaze vnd_adb_next_boot vnd_adb_popup vnd_keymap vnd_menu_key vnd_edge_controls vnd_hide_cursor vnd_home_mode vnd_dev_mode vnd_update_check vnd_onboarded vnd_profile vnd_profile_custom vnd_hold_volume_up"   # TV Home settings, removed with it
+OLD_HOME_PKG="com.hoang.vhome"   # the app's name until 1.1.1 (TV Home); replaced on install, settings kept
+TVHOME_PREFS="vnd_boot_head_gaze vnd_adb_next_boot vnd_adb_popup vnd_keymap vnd_menu_key vnd_edge_controls vnd_hide_cursor vnd_home_mode vnd_dev_mode vnd_update_check vnd_onboarded vnd_profile vnd_profile_custom vnd_hold_volume_up"   # VND Home settings, removed with it
 STOCK_HOME="com.android.launcher3/com.android.searchlauncher.SearchLauncher"
 mkdir -p "$JOURNALS" "$SNAPS" "$BACKUPS"
 
@@ -115,7 +116,7 @@ mod_ui(){ do_settings settings_ui.txt; }
 mod_bloat(){ do_pkgs pkg_bloat.txt; }
 mod_startup(){ do_pkgs pkg_startup.txt; }
 mod_gestures(){ do_settings settings_gestures.txt
-  [ "$DRY" = 1 ] || warn "head gaze disables volume keys while on (Viture behavior). Toggle it with the TV Home quick-settings tile."; }
+  [ "$DRY" = 1 ] || warn "head gaze disables volume keys while on (Viture behavior). Toggle it with the VND Home quick-settings tile."; }
 mod_ai(){ do_settings settings_ai.txt
   rows "$LISTS/perms_ai.txt" | while IFS='|' read -r p perm; do
     installed "$p" && enabled "$p" || continue
@@ -420,16 +421,18 @@ cmd_restore_stock(){ preflight
   for f in "$LISTS"/pkg_*.txt; do rows "$f" | while IFS='|' read -r p r d; do installed "$p" && sh_ pm enable --user 0 "$p" >/dev/null && ok "enabled $p"; done; done
   rows "$LISTS/perms_ai.txt" | while IFS='|' read -r p perm; do sh_ pm grant "$p" "$perm" 2>/dev/null; done
   rows "$LISTS/background.txt" | while read -r p; do installed "$p" && sh_ cmd appops set "$p" RUN_ANY_IN_BACKGROUND allow; done
-  if installed "$TVHOME_PKG"; then cmd_tvhome uninstall; fi
+  if installed "$TVHOME_PKG" || installed "$OLD_HOME_PKG"; then cmd_home uninstall; fi
   for f in "$JOURNALS"/*.journal; do [ -f "$f" ] && mv "$f" "$f.undone"; done
   info "stock state restored. A reboot is recommended."; }
 
-cmd_tvhome(){ preflight; case "${1:-}" in
+cmd_home(){ preflight; case "${1:-}" in
   install)
     acknowledge
-    [ -f "$TVHOME_APK" ] || die "missing $TVHOME_APK (build it with tvhome/build.sh)"
+    [ -f "$TVHOME_APK" ] || die "missing $TVHOME_APK (build it with vndhome/build.sh)"
     installed com.google.android.videos || die "Google TV (com.google.android.videos) is not installed"
-    jopen tvhome
+    jopen home
+    local old=0; installed "$OLD_HOME_PKG" && old=1
+    [ "$old" = 1 ] && info "TV Home is now VND Home (new package $TVHOME_PKG): installing it and removing the old app; your settings are kept"
     a install -r "$TVHOME_APK" 2>&1 | grep -q Success || { warn "update refused (different signature?), reinstalling"; a uninstall "$TVHOME_PKG" >/dev/null 2>&1; a install "$TVHOME_APK" | grep -q Success || die "install failed"; }
     jw "uninstall|$TVHOME_PKG"
     sh_ pm grant "$TVHOME_PKG" android.permission.WRITE_SECURE_SETTINGS
@@ -443,13 +446,15 @@ cmd_tvhome(){ preflight; case "${1:-}" in
     sh_ cmd package set-home-activity --user 0 "$TVHOME_HOME" >/dev/null
     sh_ cmd statusbar add-tile "$TVHOME_TILE" >/dev/null 2>&1
     local acc accon; acc="$(sh_ settings get secure enabled_accessibility_services)"; accon="$(sh_ settings get secure accessibility_enabled)"
-    case "$acc" in *ControlService*) ;; *)
+    case ":$acc:" in *":$TVHOME_A11Y:"*) ;; *)
       jw "setting|secure|enabled_accessibility_services|$acc"; jw "setting|secure|accessibility_enabled|$accon"
-      if [ -z "$acc" ] || [ "$acc" = null ]; then acc="$TVHOME_A11Y"; else acc="$acc:$TVHOME_A11Y"; fi
+      acc="$(printf '%s' "$acc" | tr ':' '\n' | grep -v "^$OLD_HOME_PKG/" | grep -v '^null$' | paste -sd: -)"   # drop the old app's service
+      if [ -z "$acc" ]; then acc="$TVHOME_A11Y"; else acc="$acc:$TVHOME_A11Y"; fi
       sh_ settings put secure enabled_accessibility_services "$acc"; sh_ settings put secure accessibility_enabled 1;; esac
     local fl; fl="$(sh_ settings get global vnd_tvhome_controls)"; jw "setting|global|vnd_tvhome_controls|$fl"
     sh_ settings put global vnd_tvhome_controls 1
-    ok "TV Home installed: Home opens Google TV, Home again opens the app list"
+    if [ "$old" = 1 ]; then a uninstall "$OLD_HOME_PKG" >/dev/null 2>&1 && ok "old TV Home ($OLD_HOME_PKG) removed"; fi
+    ok "VND Home installed: Home opens Google TV, Home again opens the app list"
     ok "\"Head gaze\" button added to quick settings; head gaze is switched on at every boot"
     ok "floating control button enabled: Close app, Close all, Notifications, Volume, Head gaze, Settings"
     ok "rollback journal: ${J#$ROOT/}";;
@@ -459,8 +464,8 @@ cmd_tvhome(){ preflight; case "${1:-}" in
     if [ -z "$acc" ]; then sh_ settings delete secure enabled_accessibility_services >/dev/null; else sh_ settings put secure enabled_accessibility_services "$acc"; fi
     sh_ settings delete global vnd_tvhome_controls >/dev/null
     for k in $TVHOME_PREFS; do sh_ settings delete global "$k" >/dev/null; done
-    a uninstall "$TVHOME_PKG" >/dev/null 2>&1; ok "TV Home removed, stock launcher is home";;
-  *) die "usage: tvhome install | uninstall";;
+    a uninstall "$TVHOME_PKG" >/dev/null 2>&1; a uninstall "$OLD_HOME_PKG" >/dev/null 2>&1; ok "VND Home removed, stock launcher is home";;
+  *) die "usage: home install | uninstall";;
   esac; }
 
 cmd_analyze(){ preflight
@@ -513,7 +518,7 @@ Unofficial community tool, not affiliated with VITURE. No warranty: read DISCLAI
     apply recommended          radios ui bloat ai startup gestures
     apply <module...>          $MODULES
     apply all                  Everything, including background + experimental
-    tvhome install|uninstall   Google TV home, Head gaze tile, floating controls (close apps, notifications, volume)
+    home install|uninstall   Google TV home, Head gaze tile, floating controls (close apps, notifications, volume)
 
   ${B}Undo${N}
     journals                   List rollback journals
@@ -539,7 +544,7 @@ set -- ${ARGS[@]+"${ARGS[@]}"}
 c="${1:-help}"; shift || true
 case "$c" in
   pair) cmd_pair "$@";; connect) cmd_connect "$@";; status) cmd_status;; list) cmd_list "$@";;
-  analyze) cmd_analyze;; reset-stats) cmd_reset_stats;; apply) cmd_apply "$@";; configure|config) cmd_configure "$@";; tvhome) cmd_tvhome "$@";;
+  analyze) cmd_analyze;; reset-stats) cmd_reset_stats;; apply) cmd_apply "$@";; configure|config) cmd_configure "$@";; home|tvhome) cmd_home "$@";;
   journals) cmd_journals;; rollback) cmd_rollback "$@";; restore-stock) cmd_restore_stock;; battery-test) cmd_battery_test "$@";; backup) cmd_backup "$@";;
   version|--version) echo "$VERSION";; help|-h|--help) usage;; *) usage; exit 1;;
 esac
