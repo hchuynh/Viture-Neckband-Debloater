@@ -449,26 +449,34 @@ public class ControlService extends AccessibilityService {
         h.removeCallbacks(updateTick);
         h.postDelayed(updateTick, 6 * 3600_000L);
         if (!updater.autoCheck() || !updater.dueForCheck()) return;
+        updater.cleanUp();
         updater.check((latest, apk, error) -> {
-            if (error == null && updater.shouldPrompt() && popup == null && panel == null) pageUpdate();
+            if (error != null || !updater.shouldPrompt()) return;
+            // fetch and check the file first, so the prompt can offer a one-tap install
+            updater.prefetch((m, failed) -> {
+                if (m == null && popup == null && panel == null) pageUpdate();
+            });
         });
     }
 
-    /** Offers the new version: Update, Not now, or Skip this version (never asked again for it). */
     /** Google Play Protect scans every install; it blocks an app with an accessibility service from updating itself. */
     private boolean playProtectOn() {
         return Settings.Global.getInt(getContentResolver(), "package_verifier_user_consent", 1) == 1;
     }
 
     /**
-     * Offers the new version. Download from GitHub always works; installing inside VND Home works only while
-     * Play Protect is off, because Play Protect blocks accessibility apps that install their own updates.
+     * Offers the new version. When it is already downloaded and checked, Install now comes first: one tap,
+     * then Android's own confirmation. Installing inside VND Home works only while Play Protect is off,
+     * because Play Protect blocks accessibility apps that install their own updates; Download from GitHub
+     * always works.
      */
     private void pageUpdate() {
-        openPopup("Update available", false, 600);
+        boolean ready = updater.ready();
+        openPopup(ready ? "Update ready" : "Update available", false, 600);
         backTo = null;
         h.removeCallbacks(refreshAdb);
-        TextView t = text("VND Home " + updater.latestKnown() + " is available. You have " + Updater.installed(this) + ".", 19, FG);
+        TextView t = text("VND Home " + updater.latestKnown() + (ready ? " is ready to install." : " is available.")
+            + " You have " + Updater.installed(this) + ".", 19, FG);
         t.setPadding(dp(6), dp(10), dp(6), dp(6));
         body.addView(t);
         boolean pp = playProtectOn();
@@ -477,15 +485,11 @@ public class ControlService extends AccessibilityService {
               + "an accessibility service from updating themselves. Download it from GitHub and open the file, or run "
               + "./vnd.sh home install from a computer. To update here instead, switch off \u201cScan apps with Play Protect\u201d "
               + "in the Play Store (profile \u203a Play Protect \u203a settings) at your own risk, and switch it back on afterwards."
-            : "Android asks you to confirm the update and accepts it only if it is signed by the same developer.");
-        body.addView(row(Icon.DOWN, "Download from GitHub", false, v -> {
-            hidePopup();
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases/tag/v" + updater.latestKnown()))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Exception ignored) { }
-        }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
-        TextView install = row(Icon.CHECK, pp ? "Install here (needs Play Protect off)" : "Install here", false, v -> {
+            : ready
+              ? "Already downloaded and checked: it is signed by the same developer as the version you have. "
+                + "Android asks you to confirm, and your settings are kept."
+              : "Android asks you to confirm the update and accepts it only if it is signed by the same developer.");
+        TextView install = row(Icon.CHECK, pp ? "Install now (needs Play Protect off)" : "Install now", false, v -> {
             if (playProtectOn()) {
                 status.setText("Play Protect is still on: it would block the update. Use Download from GitHub, "
                     + "or switch Play Protect scanning off first.");
@@ -493,16 +497,25 @@ public class ControlService extends AccessibilityService {
             }
             if (installing) return;
             installing = true;
-            updater.install(updater.apkKnown(), (m, failed) -> {
+            updater.install((m, failed) -> {
                 status.setText(m);
                 if (failed) installing = false;
                 else if (m.startsWith("Waiting")) h.postDelayed(() -> { installing = false; hidePopup(); }, 1500);
             });
         });
         if (pp) install.setAlpha(0.55f);
-        body.addView(install, rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        TextView github = row(Icon.DOWN, "Download from GitHub", false, v -> {
+            hidePopup();
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases/tag/v" + updater.latestKnown()))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) { }
+        });
+        // the action that will work goes first
+        if (pp) { body.addView(github, rowLp(LinearLayout.LayoutParams.MATCH_PARENT)); body.addView(install, rowLp(LinearLayout.LayoutParams.MATCH_PARENT)); }
+        else { body.addView(install, rowLp(LinearLayout.LayoutParams.MATCH_PARENT)); body.addView(github, rowLp(LinearLayout.LayoutParams.MATCH_PARENT)); }
         body.addView(row(Icon.CLOSE, "Not now", false, v -> hidePopup()), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
-        body.addView(row(Icon.NEXT, "Skip this version", false, v -> { updater.skip(updater.latestKnown()); hidePopup(); }),
+        body.addView(row(Icon.NEXT, "Skip this version", false, v -> { updater.skip(updater.latestKnown()); updater.cleanUp(); hidePopup(); }),
             rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
     }
 

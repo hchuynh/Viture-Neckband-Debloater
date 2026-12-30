@@ -94,7 +94,8 @@ Run on a neckband with the glasses on, head gaze on and the Standard profile, un
 - [ ] `</>` shows Wireless debugging (with the address) and, when Tailscale is installed, the Tailscale switch.
 
 **Updates**
-- [ ] About → Check now with an older test build installed: the popup offers the release; with Play Protect on, Install here is greyed out and Download from GitHub opens the release page.
+- [ ] About → Check now with an older test build installed: the update downloads in the background and the popup says it is ready to install. With Play Protect on, Download from GitHub comes first, Install now is greyed out, and Download from GitHub opens the release page. With Play Protect off, Install now leads to Android's confirmation and the app restarts on the new version with its settings kept.
+- [ ] Migration from TV Home: with TV Home 1.1.1 installed, `./vnd.sh home install` installs VND Home, removes `com.hoang.vhome`, keeps the profile and the other `vnd_*` settings, and the ☰ button, Home and the Head gaze tile all work.
 - [ ] Skip this version: not offered again for that version.
 
 **Rollback**

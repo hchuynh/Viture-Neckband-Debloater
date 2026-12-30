@@ -299,6 +299,14 @@ T bloat        com.meig.logger                    # [safe] Diagnostic logger fro
 
 **VND Home** (`com.hoanghuynh.vhome`, about 65 KB) is a small companion app that ships with VND in [vndhome/](vndhome/), source code included. It was called **TV Home** (`com.hoang.vhome`) until 1.1.1; if you have it, run `./vnd.sh home install` once to move over, keeping all its settings. VND's script changes settings; VND Home adds the few things a settings change cannot do:
 
+> [!NOTE]
+> **Why VND Home is not on the Google Play Store.** VND Home is made for tinkering: it reaches into the neckband further than a store app is allowed to, so it needs developer permissions that only a computer can grant over adb.
+> - **Secure settings** (`WRITE_SECURE_SETTINGS`), for head gaze, gestures and Wireless debugging, cannot be granted by any store; `./vnd.sh home install` grants it over adb.
+> - **Wi-Fi and Bluetooth switches** work only for apps that target Android 9, while the Play Store now requires apps to target a recent Android version. Meeting that rule would remove the switches and the profiles built on them.
+> - **The floating controls** use an accessibility service for navigation rather than for accessibility needs, which the Play Store reviews strictly.
+>
+> So VND Home is distributed here, with its source code, signed by the maintainer (see [Why the app is signed with a private key](#why-the-app-is-signed-with-a-private-key)), and installed by `vnd.sh`.
+
 | Part | What it does | Why it is needed |
 |---|---|---|
 | **Home toggle** | Home opens Google TV; Home again opens the stock app list | Android only lets a real home app decide what Home opens |
@@ -478,10 +486,10 @@ Leave Wireless debugging off when you are not using a computer: anyone you paire
 
 The first time VND Home runs (and once after updating to 1.0.0), a short tour explains the controls button, the edge controls, the hiding cursor and Settings, with bouncing arrows pointing at the ☰ button and at the screen edges as it talks about them. Its last page asks whether VND Home may check for updates; the answer can be changed any time in About, where the tour can also be replayed.
 
-With automatic checks on, VND Home reads the latest release of this repository on GitHub at most once a day. When a newer version exists, a popup offers **Download from GitHub**, **Install here**, **Not now** or **Skip this version** (never asked again for that version), and the Settings footer shows *Update available* on the right.
+With automatic checks on, VND Home reads the latest release of this repository on GitHub at most once a day. When a newer version exists, it downloads it in the background (about 65 KB) and checks it before offering anything: the file must be VND Home, newer than the installed version, and signed with the same certificate. A file that fails the check is deleted and never offered. Then a popup says *VND Home x.y.z is ready to install*, with **Install now**, **Download from GitHub**, **Not now** or **Skip this version** (never asked again for that version), and the Settings footer shows *Update available* on the right.
 
+- **Install now** hands the checked file to Android's installer: one tap, then Android's own confirmation, and your settings are kept. It works only while **Google Play Protect** scanning is off: Play Protect blocks an app with an accessibility service from installing its own update (it reports it as a harmful app), so with Play Protect on, VND Home puts Download from GitHub first, greys Install now out and explains why. Switching Play Protect off is your call and your risk; switch it back on after updating. `./vnd.sh home install` grants the install permission; a copy installed by hand asks once to allow installing apps.
 - **Download from GitHub** opens the release page in the browser; open the downloaded `VNDHome-<version>.apk` to install it, or run `./vnd.sh home install` from a computer.
-- **Install here** downloads the APK and hands it to Android's installer, which asks you to confirm and accepts only a file signed with the same key. It works only while **Google Play Protect** scanning is off: Play Protect blocks an app with an accessibility service from installing its own update (it reports it as a harmful app), so with Play Protect on, VND Home greys this button out and explains why. Switching Play Protect off is your call and your risk; switch it back on after updating. `./vnd.sh home install` grants the install permission; a copy installed by hand asks once to allow installing apps.
 
 ### Hide the cursor when still
 

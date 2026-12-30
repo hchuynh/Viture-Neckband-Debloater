@@ -3,14 +3,21 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.os.Handler;
 import android.os.Looper;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -18,8 +25,10 @@ import org.json.JSONObject;
  * Over-the-air updates from the project's GitHub releases. Nothing else is contacted.
  *
  * Checking reads one public JSON document (the latest release); nothing about the device is sent.
- * Installing downloads the release's VNDHome-x.y.z.apk and hands it to Android's own installer, which
- * shows its confirmation and refuses any file not signed with the same key as the installed app.
+ * When a newer version is found, its VNDHome-x.y.z.apk (about 65 KB) is downloaded in the background and
+ * checked before it is ever offered: same package, newer version, signed with the same certificate as the
+ * installed app. A file that fails is deleted. Installing then hands the checked file to Android's own
+ * installer, which asks for confirmation and repeats the signature check itself.
  * Automatic checks run at most once a day, and only when the person switched them on.
  */
 final class Updater {
@@ -66,6 +75,100 @@ final class Updater {
 
     boolean shouldPrompt() { return updateAvailable() && !latestKnown().equals(skipped()); }
 
+    private File file() { return new File(c.getCacheDir(), "update.apk"); }
+
+    /** The newest known version is downloaded, checked and waiting to be installed. */
+    boolean ready() { return updateAvailable() && file().isFile() && latestKnown().equals(sp.getString("ready", "")); }
+
+    /** Drops a downloaded file that is no longer newer than the installed app (after an update, or a skip). */
+    void cleanUp() {
+        if (!ready() || latestKnown().equals(skipped())) { file().delete(); sp.edit().remove("ready").apply(); }
+    }
+
+    /**
+     * Why a downloaded file must not be installed, or null when it is fine: it must be this app,
+     * a newer build, and signed with the installed app's certificate.
+     */
+    static String rejectReason(String ourPkg, String apkPkg, long ourCode, long apkCode, String ourCert, String apkCert) {
+        if (apkPkg == null) return "not an app package";
+        if (!apkPkg.equals(ourPkg)) return "a different app";
+        if (apkCode <= ourCode) return "not newer than the installed version";
+        if (ourCert == null || apkCert == null || !ourCert.equals(apkCert)) return "signed by someone else";
+        return null;
+    }
+
+    /** SHA-256 of the first signing certificate, as lowercase hex. */
+    static String certSha256(PackageInfo p) {
+        try {
+            Signature[] sig = p.signingInfo != null ? p.signingInfo.getApkContentsSigners() : p.signatures;
+            if (sig == null || sig.length == 0) return null;
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(sig[0].toByteArray());
+            StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format("%02x", x & 0xff));
+            return b.toString();
+        } catch (Exception e) { return null; }
+    }
+
+    @SuppressWarnings("deprecation")
+    private String verify(File f) {
+        PackageManager pm = c.getPackageManager();
+        int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES;
+        try {
+            PackageInfo ours = pm.getPackageInfo(c.getPackageName(), flags);
+            PackageInfo apk = pm.getPackageArchiveInfo(f.getPath(), flags);
+            if (apk == null) return "not an app package";
+            return rejectReason(ours.packageName, apk.packageName, ours.getLongVersionCode(), apk.getLongVersionCode(),
+                certSha256(ours), certSha256(apk));
+        } catch (Exception e) { return "could not be read"; }
+    }
+
+    /**
+     * Downloads the newest known version in the background and checks it. Calls back on the main thread
+     * with null when the file is ready, or with the reason it is not.
+     */
+    void prefetch(Progress p) {
+        if (ready()) { if (p != null) post(p, null, false); return; }
+        final String version = latestKnown(), url = apkKnown();
+        new Thread(() -> {
+            File f = file();
+            try {
+                if (p != null) post(p, "Downloading\u2026", false);
+                HttpURLConnection h = open(url);
+                try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(f)) {
+                    byte[] buf = new byte[16384]; int n; long total = 0;
+                    while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); total += n; if (total > 20_000_000) throw new Exception("too large"); }
+                } finally { h.disconnect(); }
+                String why = verify(f);
+                if (why != null) { f.delete(); throw new SecurityException("The download was refused: " + why + "."); }
+                sp.edit().putString("ready", version).apply();
+                if (p != null) post(p, null, false);
+            } catch (SecurityException e) {
+                if (p != null) post(p, e.getMessage(), true);
+            } catch (Exception e) {
+                f.delete();
+                if (p != null) post(p, "Download failed. Try again later, or use Download from GitHub.", true);
+            }
+        }).start();
+    }
+
+    /** Opens the download, following GitHub's redirect to its file storage on another host. */
+    private static HttpURLConnection open(String url) throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setInstanceFollowRedirects(true);
+        h.setConnectTimeout(15_000); h.setReadTimeout(60_000);
+        h.setRequestProperty("User-Agent", "VNDHome-updater");
+        int code = h.getResponseCode();
+        for (int hop = 0; code / 100 == 3 && hop < 3; hop++) {
+            String loc = h.getHeaderField("Location");
+            h.disconnect();
+            h = (HttpURLConnection) new URL(loc).openConnection();
+            h.setRequestProperty("User-Agent", "VNDHome-updater");
+            code = h.getResponseCode();
+        }
+        if (code != 200) { h.disconnect(); throw new Exception("download failed"); }
+        return h;
+    }
+
     /** Reads the latest release on a background thread; the result arrives on the main thread. */
     void check(Result r) {
         new Thread(() -> {
@@ -94,45 +197,34 @@ final class Updater {
         }).start();
     }
 
-    /** Downloads the APK and asks Android to install it; Android shows its own confirmation. */
-    void install(String apkUrl, Progress p) {
-        new Thread(() -> {
-            try {
-                post(p, "Downloading…", false);
-                HttpURLConnection h = (HttpURLConnection) new URL(apkUrl).openConnection();
-                h.setInstanceFollowRedirects(true);
-                h.setConnectTimeout(15_000); h.setReadTimeout(60_000);
-                h.setRequestProperty("User-Agent", "VNDHome-updater");
-                int code = h.getResponseCode();
-                if (code / 100 == 3) {   // GitHub redirects to its file storage on another host
-                    String loc = h.getHeaderField("Location");
-                    h.disconnect();
-                    h = (HttpURLConnection) new URL(loc).openConnection();
-                    h.setRequestProperty("User-Agent", "VNDHome-updater");
-                    code = h.getResponseCode();
-                }
-                if (code != 200) throw new Exception("download failed");
-                PackageInstaller pi = c.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                params.setAppPackageName(c.getPackageName());
-                int id = pi.createSession(params);
-                try (PackageInstaller.Session s = pi.openSession(id)) {
-                    try (InputStream in = h.getInputStream(); OutputStream out = s.openWrite("VNDHome.apk", 0, -1)) {
-                        byte[] buf = new byte[16384]; int n;
-                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                        s.fsync(out);
+    /** Hands the downloaded, checked file to Android's installer, which asks the person to confirm. */
+    void install(Progress p) {
+        prefetch((m, failed) -> {
+            if (failed) { p.step(m, true); return; }
+            if (m != null) { p.step(m, false); return; }
+            new Thread(() -> {
+                try {
+                    PackageInstaller pi = c.getPackageManager().getPackageInstaller();
+                    PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                    params.setAppPackageName(c.getPackageName());
+                    int id = pi.createSession(params);
+                    try (PackageInstaller.Session s = pi.openSession(id)) {
+                        try (InputStream in = new FileInputStream(file()); OutputStream out = s.openWrite("VNDHome.apk", 0, -1)) {
+                            byte[] buf = new byte[16384]; int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                            s.fsync(out);
+                        }
+                        post(p, "Waiting for your confirmation\u2026", false);
+                        Intent done = new Intent(c, InstallReceiver.class);
+                        PendingIntent pe = PendingIntent.getBroadcast(c, 0, done,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+                        s.commit(pe.getIntentSender());
                     }
-                    h.disconnect();
-                    post(p, "Waiting for your confirmation…", false);
-                    Intent done = new Intent(c, InstallReceiver.class);
-                    PendingIntent pe = PendingIntent.getBroadcast(c, 0, done,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-                    s.commit(pe.getIntentSender());
+                } catch (Exception e) {
+                    post(p, "Update failed. Try again later, or update with ./vnd.sh home install.", true);
                 }
-            } catch (Exception e) {
-                post(p, "Update failed. Try again later, or update with ./vnd.sh home install.", true);
-            }
-        }).start();
+            }).start();
+        });
     }
 
     private void post(Progress p, String m, boolean failed) { main.post(() -> p.step(m, failed)); }
