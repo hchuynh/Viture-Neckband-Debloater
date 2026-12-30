@@ -304,7 +304,7 @@ public class ControlService extends AccessibilityService {
         if (Prefs.getInt(this, Prefs.ADB_POPUP, 0) == 1) waitForAdb(0);
         updater = new Updater(this);
         if (Prefs.getInt(this, Prefs.ONBOARDED, 0) != 1) h.postDelayed(() -> { if (popup == null) pageTour(0); }, 4000);
-        h.postDelayed(updateTick, 60_000);
+        // no update checks: this build is the last TV Home, and later releases keep offering it to TV Home 1.1.x
         h.postDelayed(this::maybeShowMoved, 8000);
         autoGaze = new AutoGaze(this);
         refreshAutoGaze();
@@ -556,9 +556,7 @@ public class ControlService extends AccessibilityService {
         t.setPadding(dp(6), dp(8), dp(6), dp(14));
         body.addView(t);
         if (i == TOUR.length - 1) {
-            body.addView(cell(Icon.DOWN, "Check for updates automatically", "Once a day, from GitHub",
-                toggle(updater.autoCheck(), on -> { Prefs.putInt(this, Prefs.UPDATE_CHECK, on ? 1 : 0); return on; })), cellLp());
-            body.addView(row(Icon.CHECK, "Done", false, v -> { hidePopup(); h.postDelayed(updateTick, 2000); }),
+            body.addView(row(Icon.CHECK, "Done", false, v -> hidePopup()),
                 rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
             return;
         }
@@ -960,7 +958,7 @@ public class ControlService extends AccessibilityService {
         TextView t = text("TV Home " + Updater.installed(this), 10, DIM);
         t.setAlpha(0.7f);
         f.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        if (updater != null && updater.updateAvailable()) {   // on the right: a newer version is known
+        if (false) {   // no update checks in the last TV Home build
             TextView u = text("Update available: " + updater.latestKnown() + "  \u203a", 13, ACCENT);
             u.setOnClickListener(v -> pageUpdate());
             f.addView(u);
@@ -1145,24 +1143,11 @@ public class ControlService extends AccessibilityService {
         }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
         body.addView(row(Icon.NEXT, "Move to VND Home", false, v -> pageMoved()), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
         body.addView(row(Icon.PLAY_PAUSE, "Play tutorial again", false, v -> pageTour(0)), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
-        body.addView(cell(Icon.DOWN, "Check for updates automatically", "Once a day, from GitHub",
-            toggle(updater.autoCheck(), on -> { Prefs.putInt(this, Prefs.UPDATE_CHECK, on ? 1 : 0); return on; })), cellLp());
-        TextView nowValue = text(updater.updateAvailable() ? updater.latestKnown() + " available  \u203a" : "\u203a", 17, ACCENT);
-        LinearLayout now = cell(Icon.CHECK, "Check now", null, nowValue);
-        now.setOnClickListener(v -> {
-            if (updater.updateAvailable()) { pageUpdate(); return; }
-            nowValue.setText("Checking\u2026");
-            updater.check((latest, apk, error) -> {
-                if (popup == null) return;
-                if (error != null) nowValue.setText(error);
-                else if (updater.updateAvailable()) pageUpdate();
-                else nowValue.setText("You have the latest version");
-            });
-        });
-        body.addView(now, cellLp());
+        // this last TV Home build gets no updates of its own: Move to VND Home above is the way forward
+        note("TV Home gets no more updates. VND Home replaces it, with every setting kept: use Move to VND Home above.");
 
         note("Part of Viture Neckband Debloater, an unofficial open-source project (MIT license), "
-            + "not affiliated with or endorsed by VITURE. No data is collected; the internet is used only to check GitHub for updates.");
+            + "not affiliated with or endorsed by VITURE. No data is collected.");
         TextView quote = text("\u201cHave no regrets and live a great life!\u201d", 18, FG);
         quote.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
         quote.setGravity(Gravity.CENTER);
