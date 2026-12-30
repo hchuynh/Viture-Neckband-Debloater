@@ -20,7 +20,15 @@
         <package android:name="com.android.launcher3"/>
         <package android:name="com.viture.launcher"/>
     </queries>
-    <application android:label="VND Home" android:icon="@android:drawable/ic_menu_view" android:allowBackup="false">
+    <application android:label="VND Home" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
+        <activity android:name=".LaunchActivity" android:exported="true" android:label="VND Home"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"
+            android:noHistory="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
         <activity android:name=".HomeActivity" android:exported="true"
             android:theme="@android:style/Theme.NoDisplay" android:launchMode="singleTask"
             android:excludeFromRecents="true" android:stateNotNeeded="true" android:noHistory="true">

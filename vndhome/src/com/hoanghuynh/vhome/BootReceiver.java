@@ -41,6 +41,27 @@ public class BootReceiver extends BroadcastReceiver {
         Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
     }
 
+    /**
+     * Restarts the controls: takes the service out of the enabled list and puts it back, which makes Android
+     * bind it again. Used by the app-list entry when the service is not running. False without the
+     * secure-settings permission (granted only by vnd.sh over adb).
+     */
+    static boolean restartControls(Context c) {
+        try {
+            String list = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            if (list == null || list.equals("null")) list = "";
+            StringBuilder rest = new StringBuilder();
+            for (String item : list.split(":"))
+                if (!item.isEmpty() && !item.equalsIgnoreCase(CONTROL_SERVICE)) rest.append(rest.length() > 0 ? ":" : "").append(item);
+            Settings.Secure.putString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, rest.toString());
+            Settings.Secure.putString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                rest.length() == 0 ? CONTROL_SERVICE : rest + ":" + CONTROL_SERVICE);
+            Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+            Settings.Global.putInt(c.getContentResolver(), CONTROLS_FLAG, 1);   // and keep them on after a reboot
+            return true;
+        } catch (SecurityException e) { return false; }
+    }
+
     /** True when the owner asked for gestures off (flag = 1) and the firmware has turned them on. */
     static boolean gesturesNeedReset(int flag, int mode) { return flag == 1 && mode != 0; }
 

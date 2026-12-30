@@ -248,6 +248,11 @@ public class ControlService extends AccessibilityService {
     }
 
     /** The volume-up hold: scroll and media controls (1) or the panel in the centre (2); again closes it. */
+    /** From the app-list entry: opens the controls panel. */
+    void openFromLauncher() {
+        h.post(() -> { if (popup != null) hidePopup(); if (panel == null) showPanel(); reveal(); });
+    }
+
     void showQuickControls() {
         int what = Prefs.getInt(this, Prefs.HOLD_UP, 1);
         h.post(() -> {
