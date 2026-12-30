@@ -30,6 +30,7 @@ public final class UnitTests {
         address();
         tour();
         gestures();
+        moved();
         System.out.println(run + " checks, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
@@ -147,5 +148,16 @@ public final class UnitTests {
         check("flag on, any non-zero mode: reset", BootReceiver.gesturesNeedReset(1, 2));
         check("flag on, already off: nothing to do (no loop)", !BootReceiver.gesturesNeedReset(1, 0));
         check("flag off: never touched", !BootReceiver.gesturesNeedReset(0, 1));
+    }
+
+    /** The bridge's reminder: Later = a day, a month, or never. */
+    static void moved() {
+        long d = ControlService.DAY_MS, now = 100 * d;
+        check("first start: shown", ControlService.movedDue(now, 0, false));
+        check("Later, an hour on: quiet", !ControlService.movedDue(now, now + d - 3600_000L, false));
+        check("Later, a day on: shown", ControlService.movedDue(now + d, now + d - 4 * 3600_000L, false));
+        check("a month, after 29 days: quiet", !ControlService.movedDue(now + 29 * d, now + 30 * d, false));
+        check("a month, after 30 days: shown", ControlService.movedDue(now + 30 * d, now + 30 * d, false));
+        check("never: quiet for good", !ControlService.movedDue(now + 1000 * d, 0, true));
     }
 }

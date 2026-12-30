@@ -1143,6 +1143,7 @@ public class ControlService extends AccessibilityService {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception ignored) { }
         }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        body.addView(row(Icon.NEXT, "Move to VND Home", false, v -> pageMoved()), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
         body.addView(row(Icon.PLAY_PAUSE, "Play tutorial again", false, v -> pageTour(0)), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
         body.addView(cell(Icon.DOWN, "Check for updates automatically", "Once a day, from GitHub",
             toggle(updater.autoCheck(), on -> { Prefs.putInt(this, Prefs.UPDATE_CHECK, on ? 1 : 0); return on; })), cellLp());
@@ -1173,13 +1174,23 @@ public class ControlService extends AccessibilityService {
     /** True while the person asked for the move command: the address popup then shows it. */
     private boolean moving = false;
 
-    /** Once a day until the person has moved: TV Home was renamed VND Home, which needs one command from a computer. */
+    static final long DAY_MS = 24 * 3600_000L;
+
+    /**
+     * When the reminder is due: "Later" waits a day, "Remind me in a month" 30 days, "Don't remind me again"
+     * never (the move stays one tap away in About). Pure, for the unit tests.
+     */
+    static boolean movedDue(long now, long remindAt, boolean never) { return !never && now >= remindAt; }
+
+    private android.content.SharedPreferences bridge() { return getSharedPreferences("bridge", MODE_PRIVATE); }
+    private void remindIn(long ms) { bridge().edit().putLong("remind_at", System.currentTimeMillis() + ms).apply(); }
+
+    /** Until the person has moved: TV Home was renamed VND Home, which needs one command from a computer. */
     private void maybeShowMoved() {
-        android.content.SharedPreferences sp = getSharedPreferences("bridge", MODE_PRIVATE);
-        long last = sp.getLong("shown", 0);
-        if (System.currentTimeMillis() - last < 20 * 3600_000L) return;
+        android.content.SharedPreferences sp = bridge();
+        if (!movedDue(System.currentTimeMillis(), sp.getLong("remind_at", 0), sp.getBoolean("never", false))) return;
         if (popup != null || panel != null) { h.postDelayed(this::maybeShowMoved, 60_000); return; }
-        sp.edit().putLong("shown", System.currentTimeMillis()).apply();
+        remindIn(DAY_MS - 4 * 3600_000L);   // shown again about a day later unless the person picks otherwise
         pageMoved();
     }
 
@@ -1205,7 +1216,15 @@ public class ControlService extends AccessibilityService {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO + "/releases/latest")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception ignored) { }
         }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
-        body.addView(row(Icon.CLOSE, "Later", false, v -> hidePopup()), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        body.addView(row(Icon.CLOSE, "Later", false, v -> { remindIn(DAY_MS - 4 * 3600_000L); hidePopup(); }),
+            rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        body.addView(row(Icon.NEXT, "Remind me in a month", false, v -> { remindIn(30 * DAY_MS); hidePopup(); }),
+            rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        body.addView(row(Icon.CLOSE, "Don't remind me again", false, v -> {
+            bridge().edit().putBoolean("never", true).apply();
+            hidePopup();
+        }), rowLp(LinearLayout.LayoutParams.MATCH_PARENT));
+        note("You can always find this again in Settings \u203a About \u203a Move to VND Home.");
     }
 
     /** The first address with the wireless debugging port, as ip:port, or null while unknown. */
