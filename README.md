@@ -36,7 +36,7 @@ Longer battery life, a quieter system and a microphone that only listens when yo
 
 The VITURE Neckband is an Android 13 computer with a 6 nm Qualcomm 8-core processor (SM7325) and active cooling that drives VITURE XR glasses. Out of the box it also runs a hand-tracking camera, two AI assistants, a hotword listener, telemetry services from several vendors and a 3D home environment that keeps a full processor core busy while it is on screen.
 
-VND is a shell script that talks to the neckband over Android's standard wireless debugging (`adb`). It switches those extras off in small, documented modules, records every change in a rollback journal, and includes a 12 KB companion app that makes Google TV your home screen with a quick-settings button for head tracking.
+VND is a shell script that talks to the neckband over Android's standard wireless debugging (`adb`). It switches those extras off in small, documented modules, records every change in a rollback journal, and includes **VND Home**, a small companion app that makes Google TV your home screen and adds what the stock software lacks: a ☰ menu, scroll and media controls you reach with your head, profiles, and a quick-settings button for head tracking.
 
 Every item in VND comes from measurement: two days of Android battery statistics, per-process CPU sampling and camera logs on a real device. The method and the numbers are in [docs/FINDINGS.md](docs/FINDINGS.md).
 
@@ -301,7 +301,7 @@ T bloat        com.meig.logger                    # [safe] Diagnostic logger fro
 
 ### The helper app in one minute
 
-**VND Home** (`com.hoanghuynh.vndhome`, about 65 KB) is a small companion app that ships with VND in [vndhome/](vndhome/), source code included. It was called **TV Home** (`com.hoang.vhome`) until 1.1.1; if you have it, run `./vnd.sh home install` once to move over, keeping all its settings. VND's script changes settings; VND Home adds the few things a settings change cannot do:
+**VND Home** (`com.hoanghuynh.vndhome`) is a small companion app that ships with VND in [vndhome/](vndhome/), source code included. It was called **TV Home** (`com.hoang.vhome`) until 1.1.1; if you have it, run `./vnd.sh home install` once to move over, keeping all its settings. VND's script changes settings; VND Home adds the few things a settings change cannot do:
 
 > [!NOTE]
 > **Why VND Home is not on the Google Play Store.** VND Home is made for tinkering: it reaches into the neckband further than a store app is allowed to, so it needs developer permissions that only a computer can grant over adb.
@@ -497,7 +497,7 @@ Leave Wireless debugging off when you are not using a computer: anyone you paire
 
 The first time VND Home runs (and once after updating to 1.0.0), a short tour explains the controls button, the edge controls, the hiding cursor and Settings, with bouncing arrows pointing at the ☰ button and at the screen edges as it talks about them. Its last page asks whether VND Home may check for updates; the answer can be changed any time in About, where the tour can also be replayed.
 
-With automatic checks on, VND Home reads the latest release of this repository on GitHub at most once a day. When a newer version exists, it downloads it in the background (about 65 KB) and checks it before offering anything: the file must be VND Home, newer than the installed version, and signed with the same certificate. A file that fails the check is deleted and never offered. Then a popup says *VND Home x.y.z is ready to install*, with **Install now**, **Download from GitHub**, **Not now** or **Skip this version** (never asked again for that version), and the Settings footer shows *Update available* on the right.
+With automatic checks on, VND Home reads the latest release of this repository on GitHub at most once a day. When a newer version exists, it downloads it in the background (a small file) and checks it before offering anything: the file must be VND Home, newer than the installed version, and signed with the same certificate. A file that fails the check is deleted and never offered. Then a popup says *VND Home x.y.z is ready to install*, with **Install now**, **Download from GitHub**, **Not now** or **Skip this version** (never asked again for that version), and the Settings footer shows *Update available* on the right.
 
 - **Install now** hands the checked file to Android's installer: one tap, then Android's own confirmation, and your settings are kept. It works only while **Google Play Protect** scanning is off: Play Protect blocks an app with an accessibility service from installing its own update (it reports it as a harmful app), so with Play Protect on, VND Home puts Download from GitHub first, greys Install now out and explains why. Switching Play Protect off is your call and your risk; switch it back on after updating. `./vnd.sh home install` grants the install permission; a copy installed by hand asks once to allow installing apps.
 - **Download from GitHub** opens the release page in the browser; open the downloaded `VNDHome-<version>.apk` to install it, or run `./vnd.sh home install` from a computer.
